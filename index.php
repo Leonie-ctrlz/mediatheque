@@ -19,3 +19,32 @@ try {
 } catch (LogicException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
+
+//un membre emprunte trois livres
+$awa = new Membre('Awa', 'awa@email.fr');
+
+$germinal = new Livre('Germinal', 'Emile Zola', '9782070360024');
+$nana = new Livre('Nana', 'Emile Zola', '9782070360024');
+$miserables = new Livre('Les Misérables', 'Victor Hugo', '9782070360024');
+
+foreach ([$germinal, $nana, $miserables] as $livre) {
+   $awa->ajouterEmprunt($livre);
+   echo $awa->getNom() . ' a emprunté ' . $livre->getTitre() . PHP_EOL;
+}
+
+//4eme emprunt refusé
+$belAmi = new Livre('Bel-Ami', 'Guy de Maupassant', '9782070360024');
+
+try {
+    $awa->ajouterEmprunt($belAmi);
+} catch (LogicException $e) {
+    echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
+}
+echo $belAmi . PHP_EOL;
+
+//un membre avec email invalide
+try {
+    $malik = new Membre('Malik', 'pas-un-email');
+} catch (InvalidArgumentException $e) {
+    echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
+}

@@ -46,6 +46,16 @@ class Membre
         }
     }
 
+    public function getNom(): string
+    {
+        return $this->nom;
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
+    }
+
     public function getEmprunts(): array
     {
         return $this->emprunts;

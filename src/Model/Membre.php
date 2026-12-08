@@ -23,26 +23,26 @@ class Membre
         }
     }
 
-    public function ajouterEmprunt(Livre $livre): void
+    public function ajouterEmprunt(Empruntable $document): void
     {
         if (count($this->emprunts) >= self::MAX_EMPRUNTS) {
             throw new LogicException('Limite de ' . self::MAX_EMPRUNTS . 'emprunts atteinte.');
         } else {
-            $livre->emprunter();
-            $this->emprunts[] = $livre;
+            $document->emprunter();
+            $this->emprunts[] = $document;
         }
     }
 
-    public function retirerEmprunt(Livre $livre): void
+    public function retirerEmprunt(Empruntable $document): void
     {
-        $position = array_search($livre, $this->emprunts, true);
+        $position = array_search($document, $this->emprunts, true);
 
         if ($position !== false)
         {
-            $livre->rendre();
+            $document->rendre();
             array_splice($this->emprunts, $position, 1);
         } else {
-            throw new LogicException("Ce livre n'est pas dans vos emprunts");
+            throw new LogicException("Ce document n'est pas dans vos emprunts");
         }
     }
 

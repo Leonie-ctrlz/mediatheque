@@ -2,7 +2,7 @@
 
 declare(strict_types= 1);
 
-abstract class Document
+abstract class Document implements Empruntable
 {
     private string $titre;
     protected bool $disponible = true;

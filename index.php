@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/src/Empruntable.php';
+
 // Chargement automatique des classes
 spl_autoload_register(function (string $classe): void {
     require_once __DIR__ . '/src/Model/' . $classe . '.php';
@@ -64,4 +66,10 @@ foreach ($documents as $document) {
 $ebook = new LivreNumerique('Initiation à PHP', 'A. Chariete', '');
 $ebook->emprunter();
 $ebook->emprunter(); //test double emprunt, aucune erreur
-echo $ebook . PHP_EOL; 
+echo $ebook . PHP_EOL;
+
+$geraldine = new Membre('Geraldine', 'Geygey@gmail.com');
+$geraldine->ajouterEmprunt(new Dvd('Spiderman', 'Marvel', 130));
+$geraldine->ajouterEmprunt(new Magazine('Spidercochon', 13));
+
+echo $geraldine->getNom() . ' a ' . $geraldine->nombreEmprunts() . ' emprunts.' . PHP_EOL;

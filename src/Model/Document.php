@@ -4,12 +4,13 @@ declare(strict_types= 1);
 
 abstract class Document implements Empruntable
 {
+    use Horodate;
     private string $titre;
     protected bool $disponible = true;
 
-
     public function __construct(string $titre)
     {
+        $this->horodater();
         $this->titre = trim($titre);
 
         if ($this->titre === '') {

@@ -73,3 +73,6 @@ $geraldine->ajouterEmprunt(new Dvd('Spiderman', 'Marvel', 130));
 $geraldine->ajouterEmprunt(new Magazine('Spidercochon', 13));
 
 echo $geraldine->getNom() . ' a ' . $geraldine->nombreEmprunts() . ' emprunts.' . PHP_EOL;
+
+echo 'Geraldine inscrite le ' . $geraldine->getCreeLe()->format('d/m/Y H:i:s') . PHP_EOL;
+echo 'Initiation à PHP crée le ' . $ebook->getCreeLe()->format('d/m/Y H:i:s') . PHP_EOL;

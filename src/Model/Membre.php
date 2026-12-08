@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 class Membre
 {
+    use Horodate;
     private array $emprunts = [];
     public const MAX_EMPRUNTS = 3;
-
+    
     public function __construct(
         private string $nom,
         private string $email,
     ) {
+        $this->horodater();
         $this->nom = trim($nom);
         $this->email = trim($email);
 
@@ -26,7 +28,7 @@ class Membre
     public function ajouterEmprunt(Empruntable $document): void
     {
         if (count($this->emprunts) >= self::MAX_EMPRUNTS) {
-            throw new LogicException('Limite de ' . self::MAX_EMPRUNTS . 'emprunts atteinte.');
+            throw new LogicException('Limite de ' . self::MAX_EMPRUNTS . ' emprunts atteinte.');
         } else {
             $document->emprunter();
             $this->emprunts[] = $document;

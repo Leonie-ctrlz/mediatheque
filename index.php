@@ -48,3 +48,5 @@ try {
 } catch (InvalidArgumentException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
+
+$test = new Document('Test');

@@ -49,4 +49,13 @@ try {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
 
-$test = new Document('Test');
+//la boucle polymorphe
+$documents = [
+    new Livre('Dune', 'Frank Herbert', '9782266320481'),
+    new Dvd('Le Voyage de Chihiro', 'Hayao Miyazaki', 125),
+    new Magazine('Revue Horizons', 12)
+];
+
+foreach ($documents as $document) {
+    echo $document->type() . ' ' . $document->dureePret() . ' jours ' . $document->__toString() . PHP_EOL;
+}

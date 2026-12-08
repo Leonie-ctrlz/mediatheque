@@ -53,9 +53,15 @@ try {
 $documents = [
     new Livre('Dune', 'Frank Herbert', '9782266320481'),
     new Dvd('Le Voyage de Chihiro', 'Hayao Miyazaki', 125),
-    new Magazine('Revue Horizons', 12)
+    new Magazine('Revue Horizons', 12),
+    new LivreNumerique('Initiation à PHP', 'A. Chariete', ''),
 ];
 
 foreach ($documents as $document) {
     echo $document->type() . ' ' . $document->dureePret() . ' jours ' . $document->__toString() . PHP_EOL;
 }
+
+$ebook = new LivreNumerique('Initiation à PHP', 'A. Chariete', '');
+$ebook->emprunter();
+$ebook->emprunter(); //test double emprunt, aucune erreur
+echo $ebook . PHP_EOL; 

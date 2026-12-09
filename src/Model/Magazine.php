@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 class Magazine extends Document
 {
+    public const DUREE_PRET = 3;
+
     public function __construct(
         string $titre,
         private int $numero,
@@ -24,11 +26,6 @@ class Magazine extends Document
     {
         $etat = $this->getStatut()->libelle();
         return "{$this->getTitre()} n° {$this->numero} [{$etat}]";
-    }
-
-    public function dureePret(): int
-    {
-        return 3;
     }
 
     public function type(): string

@@ -47,7 +47,10 @@ abstract class Document implements Empruntable
         $this->statut = Statut::Disponible;
     }
 
-    abstract public function dureePret(): int;
+    public function dureePret(): int
+    {
+        return static::DUREE_PRET;
+    }
 
     abstract public function type(): string;
 }

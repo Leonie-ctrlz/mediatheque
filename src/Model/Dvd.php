@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 class Dvd extends Document
 {
+    public const DUREE_PRET = 7;
+
     public function __construct(
         string $titre,
         private string $realisateur,
@@ -36,11 +38,6 @@ class Dvd extends Document
     {
         $etat = $this->getStatut()->libelle();
         return "{$this->getTitre()} — {$this->realisateur}, {$this->dureeMinutes} min [{$etat}]";
-    }
-
-    public function dureePret(): int
-    {
-        return 7;
     }
 
     public function type(): string

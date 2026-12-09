@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 class Livre extends Document
 {
+    public const DUREE_PRET = 21;
+
     public function __construct(
         string $titre,
         private string $auteur,
@@ -33,11 +35,6 @@ class Livre extends Document
     {
         $etat = $this->getStatut()->libelle();
         return "{$this->getTitre()} — {$this->auteur} [{$etat}]";
-    }
-
-    public function dureePret(): int
-    {
-        return 21;
     }
 
     public function type(): string

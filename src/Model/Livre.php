@@ -5,6 +5,7 @@ declare(strict_types=1);
 class Livre extends Document
 {
     public const DUREE_PRET = 21;
+    public const PREFIXE = 'LIV';
 
     public function __construct(
         string $titre,

@@ -7,9 +7,15 @@ abstract class Document implements Empruntable
     use Horodate;
     private string $titre;
     private Statut $statut = Statut::Disponible;
+    private static array $compteurs = [];
+    private string $reference;
 
     public function __construct(string $titre)
     {
+        $prefix = static::PREFIXE;
+        self::$compteurs[$prefix] = (self::$compteurs[$prefix] ?? 0) + 1;
+        $this->reference = sprintf('%s-%06d', $prefix, self::$compteurs[$prefix]);
+
         $this->horodater();
         $this->titre = trim($titre);
 

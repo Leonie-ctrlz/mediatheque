@@ -63,7 +63,7 @@ foreach ($documents as $document) {
     echo $document->type() . ' ' . $document->dureePret() . ' jours ' . $document->__toString() . PHP_EOL;
 }
 
-$ebook = new LivreNumerique('Initiation à PHP', 'A. Chariete', '');
+$ebook = new LivreNumerique('Initiation à PHP', 'A. Chariete', 'AZERTYUIOPQSD');
 $ebook->emprunter();
 $ebook->emprunter(); //test double emprunt, aucune erreur
 echo $ebook . PHP_EOL;
@@ -76,3 +76,27 @@ echo $geraldine->getNom() . ' a ' . $geraldine->nombreEmprunts() . ' emprunts.' 
 
 echo 'Geraldine inscrite le ' . $geraldine->getCreeLe()->format('d/m/Y H:i:s') . PHP_EOL;
 echo 'Initiation à PHP crée le ' . $ebook->getCreeLe()->format('d/m/Y H:i:s') . PHP_EOL;
+
+//test de la fabrique depuisTableau
+$chihiro = Document::depuisTableau([
+    'type' => 'dvd',
+    'titre' => 'Le Voyage de Chihiro',
+    'realisateur' => 'Hayao Miyazaki',
+    'duree_minutes' => 125,
+]);
+echo get_class($chihiro) . ' : ' . $chihiro . PHP_EOL;
+try {
+    Document::depuisTableau(['type' => 'jeu']);
+} catch (InvalidArgumentException $e) {
+    echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
+}
+
+try {
+    Document::depuisTableau([]);
+} catch (InvalidArgumentException $e) {
+    echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
+}
+ 
+//Récupération du préfix
+
+echo $ebook . "préfix : " . $ebook::PREFIXE . PHP_EOL;

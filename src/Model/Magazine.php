@@ -5,6 +5,7 @@ declare(strict_types=1);
 class Magazine extends Document
 {
     public const DUREE_PRET = 3;
+    public const PREFIXE = 'MAG';
 
     public function __construct(
         string $titre,

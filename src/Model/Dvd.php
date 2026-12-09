@@ -5,6 +5,7 @@ declare(strict_types=1);
 class Dvd extends Document
 {
     public const DUREE_PRET = 7;
+    public const PREFIXE = 'DVD';
 
     public function __construct(
         string $titre,

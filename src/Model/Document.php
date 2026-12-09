@@ -53,4 +53,24 @@ abstract class Document implements Empruntable
     }
 
     abstract public function type(): string;
+
+    public static function depuisTableau(array $donnees): self
+    {
+        $type = $donnees['type'] ?? 'absent';
+
+        return match ($type) {
+            'livre' => new Livre(
+                $donnees['titre'], $donnees['auteur'], $donnees['isbn']
+            ),
+            'dvd' => new Dvd(
+                $donnees['titre'], $donnees['realisateur'], $donnees['duree_minutes']
+            ),
+            'magazine' => new Magazine(
+                $donnees['titre'], $donnees['numero']
+            ),
+            default => throw new InvalidArgumentException(
+                "Type de document inconnu : $type"
+            ),
+        };
+    }
 }

@@ -6,7 +6,7 @@ abstract class Document implements Empruntable
 {
     use Horodate;
     private string $titre;
-    protected bool $disponible = true;
+    private Statut $statut = Statut::Disponible;
 
     public function __construct(string $titre)
     {
@@ -23,22 +23,28 @@ abstract class Document implements Empruntable
     {
         return $this->titre;
     }
+
+    public function getStatut(): Statut
+    {
+        return $this->statut;
+    }
+
     public function estdisponible(): bool
     {
-        return $this->disponible;
+        return $this->statut === Statut::Disponible;
     }
 
     public function emprunter(): void
     {
-        if (!$this->disponible) {
+        if ($this->statut === Statut::Emprunte) {
             throw new LogicException("Déjà emprunté");
         }
-        $this->disponible = false;
+        $this->statut = Statut::Emprunte;
     }
 
     public function rendre(): void
     {
-        $this->disponible = true;   
+        $this->statut = Statut::Disponible;
     }
 
     abstract public function dureePret(): int;

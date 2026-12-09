@@ -22,7 +22,7 @@ class Magazine extends Document
 
     public function __toString(): string
     {
-        $etat = $this->disponible ? 'disponible' : 'emprunté';
+        $etat = $this->getStatut()->libelle();
         return "{$this->getTitre()} n° {$this->numero} [{$etat}]";
     }
 

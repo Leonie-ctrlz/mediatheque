@@ -35,6 +35,11 @@ abstract class Document implements Empruntable
         return $this->statut;
     }
 
+    public function getReference(): string
+    {
+        return $this->reference;
+    }
+
     public function estdisponible(): bool
     {
         return $this->statut === Statut::Disponible;

@@ -100,3 +100,4 @@ try {
 //Récupération du préfix
 
 echo $ebook . "préfix : " . $ebook::PREFIXE . PHP_EOL;
+echo $ebook->getReference() . PHP_EOL;

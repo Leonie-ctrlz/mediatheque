@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Mediatheque\Model;
+
 class LivreNumerique extends Livre
 {
     public function emprunter(): void

@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/src/Empruntable.php';
-
 // Chargement automatique des classes
 spl_autoload_register(function (string $classe): void {
-    require_once __DIR__ . '/src/Model/' . $classe . '.php';
+    $chemin = __DIR__ . '/src/' . str_replace('\\', '/', substr($classe, strlen('Mediatheque\\'))) . '.php';
+
+    if (is_file($chemin)) {
+        require_once $chemin;
+    }
 });
+
+use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre};
 
 // Test de la classe Livre
 $dune = new Livre('Dune', 'Frank Herbert', '9782266320481');
@@ -56,7 +60,7 @@ $documents = [
     new Livre('Dune', 'Frank Herbert', '9782266320481'),
     new Dvd('Le Voyage de Chihiro', 'Hayao Miyazaki', 125),
     new Magazine('Revue Horizons', 12),
-    new LivreNumerique('Initiation à PHP', 'A. Chariete', ''),
+    new LivreNumerique('Initiation à PHP', 'A. Chariete', '1564766215746'),
 ];
 
 foreach ($documents as $document) {

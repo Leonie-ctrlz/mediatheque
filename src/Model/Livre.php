@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+namespace Mediatheque\Model;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+
 class Livre extends Document
 {
     public const DUREE_PRET = 21;

@@ -1,5 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+namespace Mediatheque\Model;
+
+use DateTimeImmutable;
+
 trait Horodate
 {
     private DateTimeImmutable $creeLe;

@@ -2,6 +2,11 @@
 
 declare(strict_types= 1);
 
+namespace Mediatheque\Model;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+
 abstract class Document implements Empruntable
 {
     use Horodate;
@@ -48,7 +53,7 @@ abstract class Document implements Empruntable
     public function emprunter(): void
     {
         if ($this->statut === Statut::Emprunte) {
-            throw new LogicException("Déjà emprunté");
+            throw new \LogicException("Déjà emprunté");
         }
         $this->statut = Statut::Emprunte;
     }

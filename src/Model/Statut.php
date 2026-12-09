@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Mediatheque\Model;
+
 enum Statut: string
 {
     case Disponible = 'disponible';

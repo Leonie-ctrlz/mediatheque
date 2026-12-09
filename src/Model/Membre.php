@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+namespace Mediatheque\Model;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+
 class Membre
 {
     use Horodate;
@@ -28,7 +33,7 @@ class Membre
     public function ajouterEmprunt(Empruntable $document): void
     {
         if (count($this->emprunts) >= self::MAX_EMPRUNTS) {
-            throw new LogicException('Limite de ' . self::MAX_EMPRUNTS . ' emprunts atteinte.');
+            throw new \LogicException('Limite de ' . self::MAX_EMPRUNTS . ' emprunts atteinte.');
         } else {
             $document->emprunter();
             $this->emprunts[] = $document;
@@ -44,7 +49,7 @@ class Membre
             $document->rendre();
             array_splice($this->emprunts, $position, 1);
         } else {
-            throw new LogicException("Ce document n'est pas dans vos emprunts");
+            throw new \LogicException("Ce document n'est pas dans vos emprunts");
         }
     }
 

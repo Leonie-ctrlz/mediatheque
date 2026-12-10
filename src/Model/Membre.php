@@ -8,8 +8,7 @@ use Mediatheque\Exception\DocumentIndisponibleException;
 use Mediatheque\Exception\DonneesInvalidesException;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
-use Mediatheque\Exception\LimiteEmpruntsException;
+
 use Mediatheque\Exception\MediathequeException;
 
 class Membre
@@ -35,14 +34,14 @@ class Membre
         }
     }
 
+    public function peutEmprunter(): bool
+    {
+        return count($this->emprunts) < self::MAX_EMPRUNTS;
+    }
+
     public function ajouterEmprunt(Empruntable $document): void
     {
-        if (count($this->emprunts) >= self::MAX_EMPRUNTS) {
-            throw new LimiteEmpruntsException();
-        } else {
-            $document->emprunter();
-            $this->emprunts[] = $document;
-        }
+        $this->emprunts[] = $document;
     }
 
     public function retirerEmprunt(Empruntable $document): void
@@ -51,12 +50,12 @@ class Membre
 
         if ($position !== false)
         {
-            $document->rendre();
             array_splice($this->emprunts, $position, 1);
         } else {
             throw new MediathequeException("Ce document n'est pas dans vos emprunts.");
         }
     }
+
 
     public function getNom(): string
     {

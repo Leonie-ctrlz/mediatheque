@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Chargement automatique des classes
 require __DIR__ . '/vendor/autoload.php';
 
-use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre};
+use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre, Emprunt};
 use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException};
 // Test de la classe Livre
 $dune = new Livre('Dune', 'Frank Herbert', '9782266320481');
@@ -99,3 +99,9 @@ try {
 
 echo $ebook . "préfix : " . $ebook::PREFIXE . PHP_EOL;
 echo $ebook->getReference() . PHP_EOL;
+
+//Test de Emprunt.php
+
+$livreTest = new Livre('Les Aristochat', 'Tom McGowan et Tom Rowe', '5478135248643');
+$emprunt = new Emprunt($livreTest, $geraldine, new DateTimeImmutable('03-03-2026'));
+echo $emprunt->getDateRetourPrevue()->format('d/m/Y') . PHP_EOL;

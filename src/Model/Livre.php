@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Mediatheque\Model;
 
+use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DonneesInvalidesException;
+
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -23,7 +26,7 @@ class Livre extends Document
         $this->isbn = trim($isbn);
 
         if ($this->auteur === '' || mb_strlen($this->auteur) > 120) {
-            throw new InvalidArgumentException("L'auteur doit contenir entre 1 et 120 caractères.");
+            throw new DonneesInvalidesException("L'auteur doit contenir entre 1 et 120 caractères.");
         }
     }
 

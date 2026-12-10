@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Mediatheque\Model;
 
+use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DonneesInvalidesException;
+
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -22,11 +25,11 @@ class Dvd extends Document
         $this->realisateur = trim($realisateur);
 
         if ($this->realisateur === '' || mb_strlen($this->realisateur) > 120) {
-            throw new InvalidArgumentException("Le realisateur doit contenir entre 1 et 120 caractères.");
+            throw new DonneesInvalidesException("Le realisateur doit contenir entre 1 et 120 caractères.");
         }
 
         if ($this->dureeMinutes < 1 || $this->dureeMinutes > 600) {
-            throw new InvalidArgumentException("La durée doit être comprise entre 1 et 600 minutes");
+            throw new DonneesInvalidesException("La durée doit être comprise entre 1 et 600 minutes");
         }
     }
 

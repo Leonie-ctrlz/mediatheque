@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Mediatheque\Model;
 
+use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DonneesInvalidesException;
+
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Mediatheque\Exception\LimiteEmpruntsException;
+use Mediatheque\Exception\MediathequeException;
 
 class Membre
 {
@@ -22,18 +27,18 @@ class Membre
         $this->email = trim($email);
 
         if ($this->nom === '' || mb_strlen($this->nom) > 20) {
-            throw new InvalidArgumentException('Le nom doit contenir entre 1 et 20 caractères.');
+            throw new DonneesInvalidesException('Le nom doit contenir entre 1 et 20 caractères.');
         }
         
         if (filter_var($this->email, FILTER_VALIDATE_EMAIL) === false ) {
-            throw new InvalidArgumentException("Email invalide : {$this->email}");
+            throw new DonneesInvalidesException("Email invalide : {$this->email}");
         }
     }
 
     public function ajouterEmprunt(Empruntable $document): void
     {
         if (count($this->emprunts) >= self::MAX_EMPRUNTS) {
-            throw new \LogicException('Limite de ' . self::MAX_EMPRUNTS . ' emprunts atteinte.');
+            throw new LimiteEmpruntsException();
         } else {
             $document->emprunter();
             $this->emprunts[] = $document;
@@ -49,7 +54,7 @@ class Membre
             $document->rendre();
             array_splice($this->emprunts, $position, 1);
         } else {
-            throw new \LogicException("Ce document n'est pas dans vos emprunts");
+            throw new MediathequeException("Ce document n'est pas dans vos emprunts.");
         }
     }
 

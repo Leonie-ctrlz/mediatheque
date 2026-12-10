@@ -4,6 +4,9 @@ declare(strict_types= 1);
 
 namespace Mediatheque\Model;
 
+use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DonneesInvalidesException;
+
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -25,7 +28,7 @@ abstract class Document implements Empruntable
         $this->titre = trim($titre);
 
         if ($this->titre === '') {
-            throw new InvalidArgumentException('Le titre est obligatoire.');
+            throw new DonneesInvalidesException('Le titre est obligatoire.');
         }
         $this->titre = $titre;
     }
@@ -53,7 +56,7 @@ abstract class Document implements Empruntable
     public function emprunter(): void
     {
         if ($this->statut === Statut::Emprunte) {
-            throw new \LogicException("Déjà emprunté");
+            throw new DocumentIndisponibleException();
         }
         $this->statut = Statut::Emprunte;
     }
@@ -84,7 +87,7 @@ abstract class Document implements Empruntable
             'magazine' => new Magazine(
                 $donnees['titre'], $donnees['numero']
             ),
-            default => throw new InvalidArgumentException(
+            default => throw new DonneesInvalidesException(
                 "Type de document inconnu : $type"
             ),
         };

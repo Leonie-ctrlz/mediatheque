@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre};
-
+use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException};
 // Test de la classe Livre
 $dune = new Livre('Dune', 'Frank Herbert', '9782266320481');
 echo $dune . PHP_EOL;
@@ -16,7 +16,7 @@ echo $dune . PHP_EOL;
 
 try {
     $dune->emprunter();
-} catch (LogicException $e) {
+} catch (MediathequeException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
 
@@ -37,7 +37,7 @@ $belAmi = new Livre('Bel-Ami', 'Guy de Maupassant', '9782070360024');
 
 try {
     $awa->ajouterEmprunt($belAmi);
-} catch (LogicException $e) {
+} catch (MediathequeException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
 echo $belAmi . PHP_EOL;
@@ -45,7 +45,7 @@ echo $belAmi . PHP_EOL;
 //un membre avec email invalide
 try {
     $malik = new Membre('Malik', 'pas-un-email');
-} catch (InvalidArgumentException $e) {
+} catch (DonneesInvalidesException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
 
@@ -85,13 +85,13 @@ $chihiro = Document::depuisTableau([
 echo get_class($chihiro) . ' : ' . $chihiro . PHP_EOL;
 try {
     Document::depuisTableau(['type' => 'jeu']);
-} catch (InvalidArgumentException $e) {
+} catch (MediathequeException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
 
 try {
     Document::depuisTableau([]);
-} catch (InvalidArgumentException $e) {
+} catch (MediathequeException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
  

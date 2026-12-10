@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Mediatheque\Model;
 
+use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DonneesInvalidesException;
+
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -19,7 +22,7 @@ class Magazine extends Document
         parent::__construct($titre);
 
         if (!$this->numero || $this->numero < 0) {
-            throw new InvalidArgumentException("Veuillez spécifier un numéro supérieur à 0");
+            throw new DonneesInvalidesException("Veuillez spécifier un numéro supérieur à 0");
         }
     }
 

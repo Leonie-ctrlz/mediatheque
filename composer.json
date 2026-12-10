@@ -1,0 +1,26 @@
+{
+    "name": "leonie-ctrlz/mediatheque",
+    "description": "Gestion de médiathèque",
+    "type": "project",
+    "authors": [
+        {
+            "name": "léonie Roman",
+            "email": "rom.leonie@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.2"
+    },
+
+    "autoload": {
+        "psr-4": {
+            "Mediatheque\\": "src/"
+        }
+    },
+
+    "autoload-dev": {
+        "psr-4": {
+            "Mediatheque\\Tests\\": "tests/"
+        }
+    }
+}

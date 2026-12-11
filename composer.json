@@ -15,7 +15,8 @@
     "autoload": {
         "psr-4": {
             "Mediatheque\\": "src/"
-        }
+        },
+        "files": ["src/helpers.php"]
     },
 
     "autoload-dev": {

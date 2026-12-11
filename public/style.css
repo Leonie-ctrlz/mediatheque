@@ -1,0 +1,11 @@
+body {
+  font-family: sans-serif;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+header,
+footer {
+  padding: 1rem 0;
+  color: #555;
+}

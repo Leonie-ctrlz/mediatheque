@@ -5,8 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Mediatheque\Core\Router;
+use Mediatheque\Core\View;
 
-//$catalogue = new CatalogueController(new DocumentsEnMemoire());
+$catalogue = new CatalogueController(new DocumentsEnMemoire());
 
 $routeur = new Router();
 
@@ -16,7 +17,7 @@ $routeur->ajouter('GET','/', function (): string {
 });
 
 $routeur->ajouter('GET', '/catalogue',
-    fn () => 'Ici,le catalogue');
+    fn () => View::render('catalogue/liste', ['titre' => 'Catalogue']));
 $routeur->ajouter('GET','/catalogue/{id}',
     fn (int $id) => "Ici, la fiche n° $id");
 

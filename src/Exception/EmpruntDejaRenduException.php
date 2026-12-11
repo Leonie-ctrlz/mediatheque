@@ -6,6 +6,6 @@ namespace Mediatheque\Exception;
 
 class EmpruntDejaRenduException extends MediathequeException {
     public function __construct(\DateTimeImmutable $dateRendu) {
-        parent::__construct("Emprunts déjà rendu le " . $dateRendu->format('d/m/Y H:i:s') . ".");
+        parent::__construct("Ce document a déjà été rendu le " . $dateRendu->format('d/m/Y') . ".");
     }
 }

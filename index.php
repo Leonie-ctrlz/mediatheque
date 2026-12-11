@@ -6,7 +6,8 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre, Emprunt};
-use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException};
+use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException, DocumentIndisponibleException};
+use Mediatheque\Service\Bibliotheque;
 // Test de la classe Livre
 $dune = new Livre('Dune', 'Frank Herbert', '9782266320481');
 echo $dune . PHP_EOL;
@@ -102,6 +103,58 @@ echo $ebook->getReference() . PHP_EOL;
 
 //Test de Emprunt.php
 
+//Date de retour prévue
 $livreTest = new Livre('Les Aristochat', 'Tom McGowan et Tom Rowe', '5478135248643');
 $emprunt = new Emprunt($livreTest, $geraldine, new DateTimeImmutable('03-03-2026'));
 echo $emprunt->getDateRetourPrevue()->format('d/m/Y') . PHP_EOL;
+
+//5 jours de retard
+$le29 = new DateTimeImmutable('29-03-2026');
+echo $emprunt->joursDeRetard($le29) . ' jours de retard' . PHP_EOL;
+
+//1 en retard
+function afficherRefus(MediathequeException $e): void {
+    echo (new ReflectionClass($e))->getShortName() . ': ' . $e->getMessage() . PHP_EOL;
+}
+
+$bibliotheque = new Bibliotheque();
+
+$awa = new Membre('Awa', 'Awa@gmail.com');
+$livreTest2 = new Livre("La Cité de L'Oubli", 'Sharon Cameron', '7648123457625');
+$dvdTest = new Dvd("Rocky", 'John G. Avildsen', 48);
+$magazineTest = new Magazine('Closer', 80);
+
+$bibliotheque->emprunter($awa, $livreTest2, new DateTimeImmutable('03-03-2026'));
+echo count($bibliotheque->empruntsEnRetard($le29)) . ' en retard.' . PHP_EOL;
+
+//Déjà emprunté
+try {
+    $bibliotheque->emprunter($awa, $livreTest2, new DateTimeImmutable('04-03-2026'));
+} catch (MediathequeException $e) {
+    afficherRefus($e);
+}
+
+//Limite 3 emprunts
+$bibliotheque->emprunter($awa, $dvdTest, new DateTimeImmutable('03-03-2026'));
+$bibliotheque->emprunter($awa, $magazineTest, new DateTimeImmutable('03-03-2026'));
+try {
+    $bibliotheque->emprunter($awa, new Magazine('Automoto', 12), new DateTimeImmutable('05-03-2026'));
+} catch (MediathequeException $e) {
+    afficherRefus($e);
+}
+
+//Rendre
+$thomas = new Membre('Thomas', 'Thomas@gmail.com');
+$dune = new Livre('Dune', 'Frank Herbert', '9782266320481');
+
+$empruntDune = $bibliotheque->emprunter($thomas, $dune, new DateTimeImmutable('06-03-2026'));
+$bibliotheque->rendre($empruntDune, new DateTimeImmutable('10-03-2026'));
+echo $dune . PHP_EOL;
+
+//Rendre une 2ème fois
+
+try {
+    $bibliotheque->rendre($empruntDune, new DateTimeImmutable('10-03-2026'));
+} catch (MediathequeException $e) {
+    afficherRefus($e);
+}

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Chargement automatique des classes
-require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/../vendor/autoload.php';
 
 use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre, Emprunt};
 use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException, DocumentIndisponibleException};

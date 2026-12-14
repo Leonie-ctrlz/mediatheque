@@ -80,7 +80,7 @@ echo 'Initiation à PHP crée le ' . $ebook->getCreeLe()->format('d/m/Y H:i:s') 
 $chihiro = Document::depuisTableau([
     'type' => 'dvd',
     'titre' => 'Le Voyage de Chihiro',
-    'realisateur' => 'Hayao Miyazaki',
+    'createur' => 'Hayao Miyazaki',
     'duree_minutes' => 125,
 ]);
 echo get_class($chihiro) . ' : ' . $chihiro . PHP_EOL;

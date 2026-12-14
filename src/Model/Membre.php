@@ -17,6 +17,19 @@ class Membre
     private array $emprunts = [];
     public const MAX_EMPRUNTS = 3;
     
+    private ?int $id = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+    public static function depuisTableau(array $ligne): self
+    {
+        $membre = new self($ligne['nom'], $ligne['email']);
+        $membre->id = (int) $ligne['id'];
+        return $membre;
+    }
+    
     public function __construct(
         private string $nom,
         private string $email,

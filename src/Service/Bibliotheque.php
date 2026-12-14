@@ -7,26 +7,65 @@ namespace Mediatheque\Service;
 use DateTimeImmutable;
 use Mediatheque\Model\{Document, Membre, Emprunt};
 use Mediatheque\Exception\{DocumentIndisponibleException, LimiteEmpruntsException};
-
+use PDO;
 class Bibliotheque {
      private array $emprunts = [];
 
-     public function emprunter(Membre $membre, Document $document, DateTimeImmutable $le): Emprunt {
-        //1.contrôle
-         if (!$membre->peutEmprunter()) {
-             throw new LimiteEmpruntsException();
-         }
-         if (!$document->estDisponible()) {
-             throw new DocumentIndisponibleException();
-         }
-        //2.les écritures
-         $document->emprunter();
-         $membre->ajouterEmprunt($document);
-         $emprunt = new Emprunt($document, $membre, $le);
-         $this->emprunts[] = $emprunt;
+     public function __construct(private ?PDO $pdo = null) {}
 
-         return $emprunt;
-     }
+     public function emprunter(Membre $membre, Document $document, DateTimeImmutable $le): Emprunt
+    {
+        if (!$membre->peutEmprunter()) {
+            throw new LimiteEmpruntsException();
+        }
+        if (!$document->estDisponible()) {
+            throw new DocumentIndisponibleException();
+        }
+
+        $emprunt = new Emprunt($document, $membre, $le);
+
+        if ($this->pdo !== null) {
+            $this->enregistrerEnBase($emprunt, $le);
+        }
+
+        $document->emprunter();
+        $membre->ajouterEmprunt($document);
+        $this->emprunts[] = $emprunt;
+
+        return $emprunt;
+    }
+
+     private function enregistrerEnBase(Emprunt $emprunt, DateTimeImmutable $le): void {
+        $this->pdo->beginTransaction();
+        try {
+            $st = $this->pdo->prepare(
+            "UPDATE documents SET statut = 'emprunte'
+            WHERE id = :id AND statut ='disponible'");
+            $st->execute([':id' => $emprunt->getDocument()->getId()]);
+
+        if ($st->rowCount() === 0) {
+            throw new DocumentIndisponibleException();
+        }
+
+        $st = $this->pdo->prepare(
+            'INSERT INTO emprunts (document_id, membre_id, emprunte_le, retour_prevu_le)
+             VALUES (:document, :membre, :le, :prevu)'
+        );
+        $st->execute([
+            ':document' => $emprunt->getDocument()->getId(),
+            ':membre'   => $emprunt->getMembre()->getId(),
+            ':le'       => $le->format('Y-m-d'),
+            ':prevu'    => $emprunt->getDateRetourPrevue()->format('Y-m-d'),
+        ]);
+
+        $this->pdo->commit();
+    } catch (\Throwable $e) {
+        $this->pdo->rollBack();
+        throw $e;
+    }
+}
+
+
 
      public function rendre(Emprunt $emprunt, DateTimeImmutable $le): void {
         $emprunt->cloturer($le);

@@ -19,6 +19,10 @@ abstract class Document implements Empruntable
     private string $reference;
     private ?int $id = null;
 
+    public function getId(): ?int{
+        return $this->id;
+    }
+
     public function __construct(string $titre)
     {
         $prefix = static::PREFIXE;

@@ -7,9 +7,10 @@ require __DIR__ . '/../vendor/autoload.php';
 use Mediatheque\Controller\CatalogueController;
 use Mediatheque\Core\Router;
 use Mediatheque\Core\View;
-use Mediatheque\Repository\DocumentsEnMemoire;
+use Mediatheque\Core\Database;
+use Mediatheque\Repository\PdoDocumentRepository;
 
-$catalogue = new CatalogueController(new DocumentsEnMemoire());
+$catalogue = new CatalogueController(new PdoDocumentRepository(Database::connexion()));
 
 $routeur = new Router();
 

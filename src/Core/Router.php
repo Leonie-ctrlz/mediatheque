@@ -25,7 +25,6 @@ class Router
             }
         }
         http_response_code(404);
-        //return View::render('erreur/404', ['titre' => 'Page introuvable']);
-        return 'Page introuvable';
+        return View::render('erreur/404', ['titre' => 'Page introuvable']);
     }
 }

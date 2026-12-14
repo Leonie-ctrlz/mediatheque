@@ -53,4 +53,8 @@ class Dvd extends Document
     {
         return 'DVD';
     }
+    public function createur(): string
+    {
+        return $this->realisateur;
+    }
 }

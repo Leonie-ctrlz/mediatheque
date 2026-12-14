@@ -17,6 +17,6 @@ class View
 
         ob_start();
         require $dossier . 'layout.php';
-        return ob_end_clean();
+        return ob_get_clean();
     }
 }

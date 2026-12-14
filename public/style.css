@@ -1,11 +1,123 @@
 body {
   font-family: sans-serif;
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0 1rem 2rem;
+  color: #1f2937;
 }
-header,
+
+header {
+  background: #0f2447;
+  color: #fff;
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+header a {
+  color: #dbeafe;
+  text-decoration: none;
+}
+
+header a:hover {
+  text-decoration: underline;
+}
+
 footer {
-  padding: 1rem 0;
-  color: #555;
+  padding: 1.5rem 0 0.5rem;
+  margin-top: 2rem;
+  color: #6b7280;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+th {
+  font-weight: 600;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+td a {
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+td a:hover {
+  text-decoration: underline;
+}
+
+.pastille {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.pastille.ok {
+  background-color: #15803d;
+}
+
+.pastille.non {
+  background-color: #6b7280;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pages a,
+.pages .courante {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pages a {
+  color: #1d4ed8;
+  background: #fff;
+}
+
+.pages a:hover {
+  background: #eff6ff;
+}
+
+.pages .courante {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+}
+
+.fiche {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0.6rem 1rem;
+  margin: 1.5rem 0;
+}
+
+.fiche dt {
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.fiche dd {
+  margin: 0;
 }

@@ -41,4 +41,9 @@ class Magazine extends Document
     {
         return 'Magazine';
     }
+
+    public function createur(): string
+    {
+        return '-';
+    }
 }

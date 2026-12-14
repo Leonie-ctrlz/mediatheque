@@ -73,6 +73,8 @@ abstract class Document implements Empruntable
 
     abstract public function type(): string;
 
+    abstract public function createur(): string;
+
     public static function depuisTableau(array $donnees): self
     {
         $type = $donnees['type'] ?? 'absent';

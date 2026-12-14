@@ -50,4 +50,9 @@ class Livre extends Document
     {
         return 'Livre';
     }
+
+    public function createur(): string
+    {
+        return $this->auteur;
+    }
 }

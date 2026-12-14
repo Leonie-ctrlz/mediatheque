@@ -4,23 +4,28 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use Mediatheque\Controller\CatalogueController;
 use Mediatheque\Core\Router;
 use Mediatheque\Core\View;
+use Mediatheque\Repository\DocumentsEnMemoire;
 
 $catalogue = new CatalogueController(new DocumentsEnMemoire());
 
 $routeur = new Router();
 
-$routeur->ajouter('GET','/', function (): string {
+$routeur->ajouter('GET', '/', function (): string {
     header('Location: /catalogue');
     return '';
 });
 
-$routeur->ajouter('GET', '/catalogue',
-    fn () => View::render('catalogue/liste', ['titre' => 'Catalogue']));
-$routeur->ajouter('GET','/catalogue/{id}',
-    fn (int $id) => "Ici, la fiche n° $id");
+$routeur->ajouter('GET', '/catalogue', fn () => $catalogue->liste());
+$routeur->ajouter('GET', '/catalogue/{id}', fn (int $id) => $catalogue->fiche($id));
 
-$chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-
-echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);
+try {
+    $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+    echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);
+} catch (Throwable $erreur) {
+    error_log($erreur->getMessage());
+    http_response_code(500);
+    echo View::render('erreur/500', ['titre' => 'Erreur']);
+}

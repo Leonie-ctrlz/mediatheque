@@ -1,14 +1,18 @@
 <?php
 
-declare(strict_types= 1);
+declare(strict_types=1);
 
 namespace Mediatheque\Controller;
 
+use Mediatheque\Core\View;
+use Mediatheque\Repository\DocumentRepository;
+
 class CatalogueController
 {
+    private const PAR_PAGE = 20;
+
     public function __construct(private DocumentRepository $documents)
     {
-
     }
 
     public function liste(): string {

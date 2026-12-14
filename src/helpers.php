@@ -1,8 +1,6 @@
 <?php
 
-declare(strict_types= 1);
-
-namespace Mediatheque\Core;
+declare(strict_types=1);
 
 function e(string $texte): string
 {

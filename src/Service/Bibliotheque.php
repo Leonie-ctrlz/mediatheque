@@ -15,7 +15,7 @@ class Bibliotheque {
 
      public function emprunter(Membre $membre, Document $document, DateTimeImmutable $le): Emprunt
     {
-        if (!$membre->peutEmprunter()) {
+        if ($this->pdo !== null && $this->getNombreEmprunts($membre) >= Membre::MAX_EMPRUNTS) {
             throw new LimiteEmpruntsException();
         }
         if (!$document->estDisponible()) {
@@ -72,7 +72,6 @@ class Bibliotheque {
     private function enregistrerRetourEnBase(Emprunt $emprunt, DateTimeImmutable $le): void
 {
     $this->pdo->beginTransaction();
-
     try {
         $st = $this->pdo->prepare(
             'UPDATE emprunts SET rendu_le = :le
@@ -120,4 +119,14 @@ class Bibliotheque {
         }
         return $enRetard;
      }
+
+     public function getNombreEmprunts (Membre $membre): int {
+        $st = $this->pdo->prepare(
+        'SELECT COUNT(*) from emprunts WHERE membre_id = :membre AND rendu_le IS NULL'
+        );
+        $st->execute([
+            ':membre'   => $membre->getId()
+        ]);
+        return (int) $st->fetchColumn();
+    }
 }

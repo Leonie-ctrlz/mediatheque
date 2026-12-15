@@ -21,6 +21,9 @@ try {
 
     $bibliotheque->emprunter($membres->trouver(2), $documents->trouver(5), new DateTimeImmutable());
     echo 'Malik a emprunté l\'e-book' . PHP_EOL;
+
+    $bibliotheque->emprunter($membres->trouver(2), $documents->trouver(5), new DateTimeImmutable());
+    echo 'Coco a emprunté l\'e-book' . PHP_EOL;
 } catch (MediathequeException $e) {
     echo (new ReflectionClass($e))->getShortName() . ': ' . $e->getMessage() . PHP_EOL;
 }

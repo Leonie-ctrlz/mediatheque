@@ -35,7 +35,6 @@ abstract class Document implements Empruntable
         if ($this->titre === '') {
             throw new DonneesInvalidesException('Le titre est obligatoire.');
         }
-        $this->titre = $titre;
     }
 
     public function getTitre(): string

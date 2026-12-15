@@ -6,7 +6,7 @@ namespace Mediatheque\Service;
 
 use DateTimeImmutable;
 use Mediatheque\Model\{Document, Membre, Emprunt};
-use Mediatheque\Exception\{DocumentIndisponibleException, LimiteEmpruntsException};
+use Mediatheque\Exception\{DocumentIndisponibleException, LimiteEmpruntsException, MediathequeException};
 use PDO;
 class Bibliotheque {
      private array $emprunts = [];
@@ -25,7 +25,7 @@ class Bibliotheque {
         $emprunt = new Emprunt($document, $membre, $le);
 
         if ($this->pdo !== null) {
-            $this->enregistrerEnBase($emprunt, $le);
+            $this->enregistrerEmpruntEnBase($emprunt, $le);
         }
 
         $document->emprunter();
@@ -35,7 +35,7 @@ class Bibliotheque {
         return $emprunt;
     }
 
-     private function enregistrerEnBase(Emprunt $emprunt, DateTimeImmutable $le): void {
+     private function enregistrerEmpruntEnBase(Emprunt $emprunt, DateTimeImmutable $le): void {
         $this->pdo->beginTransaction();
         try {
             $st = $this->pdo->prepare(
@@ -65,10 +65,43 @@ class Bibliotheque {
     }
 }
 
+    private function enregistrerRetourEnBase(Emprunt $emprunt, DateTimeImmutable $le): void
+{
+    $this->pdo->beginTransaction();
 
+    try {
+        $st = $this->pdo->prepare(
+            'UPDATE emprunts SET rendu_le = :le
+             WHERE document_id = :document AND rendu_le IS NULL'
+        );
+        $st->execute([
+            ':le'       => $le->format('Y-m-d'),
+            ':document' => $emprunt->getDocument()->getId(),
+        ]);
+
+        if ($st->rowCount() === 0) {
+            throw new MediathequeException("Ce document n'a pas d'emprunt en cours.");
+        }
+
+        $st = $this->pdo->prepare(
+            "UPDATE documents SET statut = 'disponible' WHERE id = :id"
+        );
+        $st->execute([':id' => $emprunt->getDocument()->getId()]);
+
+        $this->pdo->commit();
+    } catch (\Throwable $e) {
+        $this->pdo->rollBack();
+        throw $e;
+    }
+}
 
      public function rendre(Emprunt $emprunt, DateTimeImmutable $le): void {
         $emprunt->cloturer($le);
+
+        if ($this->pdo !== null) {
+            $this->enregistrerRetourEnBase($emprunt, $le);
+        }
+
         $emprunt->getDocument()->rendre();
         $emprunt->getMembre()->retirerEmprunt($emprunt->getDocument());
      }

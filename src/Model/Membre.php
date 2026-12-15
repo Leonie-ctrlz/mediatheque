@@ -24,6 +24,7 @@ class Membre
     {
         return $this->id;
     }
+
     public static function depuisTableau(array $ligne): self
     {
         $membre = new self($ligne['nom'], $ligne['email']);

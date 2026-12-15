@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types= 1);
+
+namespace Mediatheque\Repository;
+
+use Mediatheque\Model\{Emprunt, Membre};
+use Mediatheque\Exception\{ MembreInconnuException, DocumentIndisponibleException};
+use LogicException;
+use PDO;
+use PDOException;
+use DateTimeImmutable;
+
+class PdoEmpruntRepository implements EmpruntRepository
+{
+    public function __construct(private PDO $pdo, private DocumentRepository $documents, private MembreRepository $membres) {}
+
+    public function enregistrer(Emprunt $emprunt): Emprunt {
+        if($emprunt->getDocument()->getId() === null || $emprunt->getMembre()->getId() === null) {
+            throw new LogicException("Le document ou le membre n'a pas d'id");
+        }
+        try {
+            $st = $this->pdo->prepare(
+                'INSERT INTO emprunts (document_id, membre_id, emprunte_le, retour_prevu_le) VALUES (:document_id, :membre_id, :emprunte_le, :retour_prevu_le)'
+            );
+            $st->execute([
+                ':document_id'     => $emprunt->getDocument()->getId(),
+                ':membre_id'       => $emprunt->getMembre()->getId(),
+                ':emprunte_le'     => $emprunt->getDateEmprunt()->format('Y-m-d'),
+                ':retour_prevu_le' => $emprunt->getDateRetourPrevue()->format('Y-m-d')
+            ]);
+
+            $emprunt->attribuerId((int) $this->pdo->lastInsertId());
+
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000' && ($e->errorInfo[1] ?? null) === 1452) {
+                if (str_contains($e->getMessage(), 'fk_emprunts_membre')) {
+                    throw new MembreInconnuException();
+                }
+                if (str_contains($e->getMessage(), 'fk_emprunts_document')) {
+                    throw new DocumentIndisponibleException('Document introuvable.');
+                }
+            }
+            throw $e;
+        }
+        return $emprunt;
+    }
+
+    public function enCours(): array {
+        $st = $this->pdo->prepare('SELECT * FROM emprunts WHERE rendu_le IS NULL');
+        $st->execute();
+        $emprunts = [];
+        foreach ($st->fetchAll() as $ligne) {
+            $emprunt = $this->construireEmprunt($ligne);
+            $emprunts[] = $emprunt;
+        }
+        return $emprunts;
+    }
+
+    public function parMembre(Membre $membre): array {
+        if($membre->getId() === null) {
+            throw new LogicException("Le membre n'a pas d'id");
+        }
+
+        $st = $this->pdo->prepare('SELECT * FROM emprunts WHERE membre_id = :membre_id AND rendu_le IS NULL');
+        $st->execute([
+            ':membre_id' => $membre->getId()
+        ]);
+        $emprunts = [];
+        foreach ($st->fetchAll() as $ligne) {
+            $emprunt = $this->construireEmprunt($ligne, $membre);
+            $emprunts[] = $emprunt;
+        }
+        return $emprunts;
+    }
+
+    private function construireEmprunt(array $ligne, ?Membre $membre = null): Emprunt {
+        $document = $this->documents->trouver((int) $ligne['document_id']);
+        $membre = $membre ?? $this->membres->trouver((int) $ligne['membre_id']);
+        $emprunt = new Emprunt($document, $membre, new DateTimeImmutable($ligne['emprunte_le']));
+        $emprunt->attribuerId((int) $ligne['id']);
+
+        return $emprunt;
+    }
+}

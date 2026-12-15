@@ -6,12 +6,30 @@ namespace Mediatheque\Model;
 
 use Mediatheque\Exception\EmpruntDejaRenduException;
 
+use LogicException;
+
 use DateTimeImmutable;
 
 class Emprunt
 {
     private DateTimeImmutable $dateRetourPrevue;
     private ?DateTimeImmutable $dateRetour = null;
+
+    private ?int $id = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function attribuerId(int $id): void
+    {
+        if($this->getId() !== null) {
+            throw new LogicException('Cet emprunt a déjà un id.');
+        }
+
+        $this->id = $id;
+    }
 
     public function __construct(
         private Document $document,
@@ -28,6 +46,11 @@ class Emprunt
 
     public function getMembre() {
         return $this->membre;
+    }
+
+    public function getDateEmprunt(): DateTimeImmutable
+    {
+        return $this->dateEmprunt;
     }
 
     public function getDateRetourPrevue() {

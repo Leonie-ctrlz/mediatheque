@@ -7,7 +7,9 @@ use Mediatheque\Model\Document;
 use PDO;
 
 class PdoDocumentRepository implements DocumentRepository {
+
     public function __construct(private PDO $pdo) {}
+    
     public function trouver(int $id): ?Document {
         $st = $this->pdo->prepare('SELECT * FROM documents WHERE id = :id');
         $st->execute([':id'=> $id]);

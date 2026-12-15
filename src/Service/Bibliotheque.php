@@ -5,7 +5,7 @@ declare(strict_types= 1);
 namespace Mediatheque\Service;
 
 use DateTimeImmutable;
-use Mediatheque\Model\{Document, Membre, Emprunt};
+use Mediatheque\Model\{Document, Membre, Emprunt, LivreNumerique};
 use Mediatheque\Exception\{DocumentIndisponibleException, LimiteEmpruntsException, MediathequeException};
 use PDO;
 class Bibliotheque {
@@ -38,32 +38,36 @@ class Bibliotheque {
      private function enregistrerEmpruntEnBase(Emprunt $emprunt, DateTimeImmutable $le): void {
         $this->pdo->beginTransaction();
         try {
+           if(!$emprunt->getDocument() instanceof LivreNumerique) {
+                $st = $this->pdo->prepare(
+                    "UPDATE documents SET statut = 'emprunte'
+                    WHERE id = :id AND statut ='disponible'"
+                );
+                $st->execute([':id' => $emprunt->getDocument()->getId()]);
+
+                if ($st->rowCount() === 0) {
+                    throw new DocumentIndisponibleException();
+                }
+            }
+      
+
             $st = $this->pdo->prepare(
-            "UPDATE documents SET statut = 'emprunte'
-            WHERE id = :id AND statut ='disponible'");
-            $st->execute([':id' => $emprunt->getDocument()->getId()]);
+                'INSERT INTO emprunts (document_id, membre_id, emprunte_le, retour_prevu_le)
+                VALUES (:document, :membre, :le, :prevu)'
+            );
+            $st->execute([
+                ':document' => $emprunt->getDocument()->getId(),
+                ':membre'   => $emprunt->getMembre()->getId(),
+                ':le'       => $le->format('Y-m-d'),
+                ':prevu'    => $emprunt->getDateRetourPrevue()->format('Y-m-d'),
+            ]);
 
-        if ($st->rowCount() === 0) {
-            throw new DocumentIndisponibleException();
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
         }
-
-        $st = $this->pdo->prepare(
-            'INSERT INTO emprunts (document_id, membre_id, emprunte_le, retour_prevu_le)
-             VALUES (:document, :membre, :le, :prevu)'
-        );
-        $st->execute([
-            ':document' => $emprunt->getDocument()->getId(),
-            ':membre'   => $emprunt->getMembre()->getId(),
-            ':le'       => $le->format('Y-m-d'),
-            ':prevu'    => $emprunt->getDateRetourPrevue()->format('Y-m-d'),
-        ]);
-
-        $this->pdo->commit();
-    } catch (\Throwable $e) {
-        $this->pdo->rollBack();
-        throw $e;
     }
-}
 
     private function enregistrerRetourEnBase(Emprunt $emprunt, DateTimeImmutable $le): void
 {
@@ -72,11 +76,12 @@ class Bibliotheque {
     try {
         $st = $this->pdo->prepare(
             'UPDATE emprunts SET rendu_le = :le
-             WHERE document_id = :document AND rendu_le IS NULL'
+             WHERE document_id = :document AND membre_id = :membre AND rendu_le IS NULL'
         );
         $st->execute([
             ':le'       => $le->format('Y-m-d'),
             ':document' => $emprunt->getDocument()->getId(),
+            ':membre'   => $emprunt->getMembre()->getId(),
         ]);
 
         if ($st->rowCount() === 0) {

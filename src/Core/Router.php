@@ -17,6 +17,10 @@ class Router
 
     public function repartir(string $methode, string $uri): string
     {
+        if($uri !== '/') {
+            $uri = rtrim($uri, '/');
+        }
+
         foreach ($this->routes as  [$m, $regex, $action]) {
             if ($m === $methode && preg_match($regex, $uri, $trouve)) {
                 $parametres = array_filter($trouve, 'is_string', ARRAY_FILTER_USE_KEY);

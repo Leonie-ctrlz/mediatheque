@@ -19,8 +19,9 @@ class Dvd extends Document
         string $titre,
         private string $realisateur,
         private int $dureeMinutes,
+        ?string $reference = null,
     ) {
-        parent::__construct($titre);
+        parent::__construct($titre, $reference);
 
         $this->realisateur = trim($realisateur);
 

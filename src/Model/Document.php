@@ -23,19 +23,23 @@ abstract class Document implements Empruntable
         return $this->id;
     }
 
-    public function __construct(string $titre)
+    public function __construct(string $titre, ?string $reference =null)    
     {
-        $prefix = static::PREFIXE;
-        self::$compteurs[$prefix] = (self::$compteurs[$prefix] ?? 0) + 1;
-        $this->reference = sprintf('%s-%06d', $prefix, self::$compteurs[$prefix]);
-
-        $this->horodater();
+        //1.Valider d'abord
         $this->titre = trim($titre);
 
-        if ($this->titre === '') {
+        if ($this->titre === "") {
             throw new DonneesInvalidesException('Le titre est obligatoire.');
         }
-        $this->titre = $titre;
+        $this->horodater();
+
+        //2. La réf
+        if ($reference !== null) {
+            $this->reference = $reference;
+        } else {
+            $prefix = static::PREFIXE;
+            self::$compteurs[$prefix] = (self::$compteurs[$prefix] ?? 0) + 1;
+            $this->$reference = sprintf('%s-%06d', $prefix, self::$compteurs[$prefix]);
     }
 
     public function getTitre(): string
@@ -86,16 +90,16 @@ abstract class Document implements Empruntable
 
     $document = match ($type) {
         'livre' => new Livre(
-            $donnees['titre'], $donnees['createur'], $donnees['isbn']
+            $donnees['titre'], $donnees['createur'], $donnees['isbn'], $donnees['$reference'] ?? null
         ),
         'livre_numerique' => new LivreNumerique(
-            $donnees['titre'], $donnees['createur'], $donnees['isbn']
+            $donnees['titre'], $donnees['createur'], $donnees['isbn'], $donnees['$reference'] ?? null
         ),
         'dvd' => new Dvd(
-            $donnees['titre'], $donnees['createur'], (int) $donnees['duree_minutes']
+            $donnees['titre'], $donnees['createur'], (int) $donnees['duree_minutes'], $donnees['$reference'] ?? null
         ),
         'magazine' => new Magazine(
-            $donnees['titre'], (int) $donnees['numero']
+            $donnees['titre'], (int) $donnees['numero'], $donnees['$reference'] ?? null
         ),
         default => throw new DonneesInvalidesException(
             "Type de document inconnu : $type"
@@ -104,7 +108,6 @@ abstract class Document implements Empruntable
 
     if (isset($donnees['id'])) {
         $document->id        = (int) $donnees['id'];
-        $document->reference = $donnees['reference'];
         $document->statut    = Statut::from($donnees['statut']);
     }
 

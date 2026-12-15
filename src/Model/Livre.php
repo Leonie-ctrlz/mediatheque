@@ -19,8 +19,9 @@ class Livre extends Document
         string $titre,
         private string $auteur,
         private string $isbn,
+        ?string $reference = null,
     ) {
-        parent::__construct($titre);
+        parent::__construct($titre, $reference);
 
         $this->auteur = trim($auteur);
         $this->isbn = trim($isbn);

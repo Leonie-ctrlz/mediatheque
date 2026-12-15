@@ -18,8 +18,9 @@ class Magazine extends Document
     public function __construct(
         string $titre,
         private int $numero,
+        ?string $reference = null,
     ) {
-        parent::__construct($titre);
+        parent::__construct($titre, $reference);
 
         if (!$this->numero || $this->numero < 0) {
             throw new DonneesInvalidesException("Veuillez spécifier un numéro supérieur à 0");

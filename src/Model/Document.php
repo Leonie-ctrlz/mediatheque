@@ -23,7 +23,7 @@ abstract class Document implements Empruntable
         return $this->id;
     }
 
-    public function __construct(string $titre, ?string $reference =null)    
+    public function __construct(string $titre, ?string $reference = null)    
     {
         //1.Valider d'abord
         $this->titre = trim($titre);

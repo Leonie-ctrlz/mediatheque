@@ -18,7 +18,8 @@ class Membre
     public const MAX_EMPRUNTS = 3;
     
     private ?int $id = null;
-
+    private ?string $numero_carte = null;
+    
     public function getId(): ?int
     {
         return $this->id;
@@ -27,6 +28,7 @@ class Membre
     {
         $membre = new self($ligne['nom'], $ligne['email']);
         $membre->id = (int) $ligne['id'];
+        $membre->numero_carte = $ligne['numero_carte'];
         return $membre;
     }
     
@@ -83,6 +85,11 @@ class Membre
     public function getEmprunts(): array
     {
         return $this->emprunts;
+    }
+
+    public function getNumeroCarte(): ?string
+    {
+        return $this->numero_carte;
     }
 
     public function nombreEmprunts(): int

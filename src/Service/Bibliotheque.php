@@ -120,7 +120,7 @@ class Bibliotheque {
         return $enRetard;
      }
 
-     public function getNombreEmprunts (Membre $membre): int {
+     private function getNombreEmprunts (Membre $membre): int {
         $st = $this->pdo->prepare(
         'SELECT COUNT(*) from emprunts WHERE membre_id = :membre AND rendu_le IS NULL'
         );

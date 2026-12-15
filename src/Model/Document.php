@@ -40,6 +40,7 @@ abstract class Document implements Empruntable
             $prefix = static::PREFIXE;
             self::$compteurs[$prefix] = (self::$compteurs[$prefix] ?? 0) + 1;
             $this->$reference = sprintf('%s-%06d', $prefix, self::$compteurs[$prefix]);
+        }
     }
 
     public function getTitre(): string
@@ -90,16 +91,16 @@ abstract class Document implements Empruntable
 
     $document = match ($type) {
         'livre' => new Livre(
-            $donnees['titre'], $donnees['createur'], $donnees['isbn'], $donnees['$reference'] ?? null
+            $donnees['titre'], $donnees['createur'], $donnees['isbn'], $donnees['reference'] ?? null
         ),
         'livre_numerique' => new LivreNumerique(
-            $donnees['titre'], $donnees['createur'], $donnees['isbn'], $donnees['$reference'] ?? null
+            $donnees['titre'], $donnees['createur'], $donnees['isbn'], $donnees['reference'] ?? null
         ),
         'dvd' => new Dvd(
-            $donnees['titre'], $donnees['createur'], (int) $donnees['duree_minutes'], $donnees['$reference'] ?? null
+            $donnees['titre'], $donnees['createur'], (int) $donnees['duree_minutes'], $donnees['reference'] ?? null
         ),
         'magazine' => new Magazine(
-            $donnees['titre'], (int) $donnees['numero'], $donnees['$reference'] ?? null
+            $donnees['titre'], (int) $donnees['numero'], $donnees['reference'] ?? null
         ),
         default => throw new DonneesInvalidesException(
             "Type de document inconnu : $type"

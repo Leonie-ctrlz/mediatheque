@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Mediatheque\Model;
 
-use Mediatheque\Exception\DocumentIndisponibleException;
 use Mediatheque\Exception\DonneesInvalidesException;
-
-use DateTimeImmutable;
-use InvalidArgumentException;
 
 class Livre extends Document
 {

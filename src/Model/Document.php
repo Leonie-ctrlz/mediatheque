@@ -7,11 +7,12 @@ namespace Mediatheque\Model;
 use Mediatheque\Exception\DocumentIndisponibleException;
 use Mediatheque\Exception\DonneesInvalidesException;
 
-use DateTimeImmutable;
-use InvalidArgumentException;
-
 abstract class Document implements Empruntable
 {
+    // Si les valeurs ne sont pas définit dans les classes filles cela le fait planter pour avoir une erreur directement
+    public const DUREE_PRET = 0;
+    public const PREFIXE = '';
+
     use Horodate;
     private string $titre;
     private Statut $statut = Statut::Disponible;
@@ -23,8 +24,12 @@ abstract class Document implements Empruntable
         return $this->id;
     }
 
-    public function __construct(string $titre, ?string $reference = null)    
+    public function __construct(string $titre, ?string $reference = null)
     {
+        if (static::DUREE_PRET <= 0 || static::PREFIXE === '') {
+            throw new \LogicException(static::class . ' doit définir DUREE_PRET et PREFIXE.');
+        }
+
         //1.Valider d'abord
         $this->titre = trim($titre);
 
@@ -58,7 +63,7 @@ abstract class Document implements Empruntable
         return $this->reference;
     }
 
-    public function estdisponible(): bool
+    public function estDisponible(): bool
     {
         return $this->statut === Statut::Disponible;
     }

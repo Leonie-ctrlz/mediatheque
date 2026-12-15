@@ -17,11 +17,5 @@
             "Mediatheque\\": "src/"
         },
         "files": ["src/helpers.php"]
-    },
-
-    "autoload-dev": {
-        "psr-4": {
-            "Mediatheque\\Tests\\": "tests/"
-        }
     }
 }

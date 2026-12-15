@@ -39,7 +39,7 @@ abstract class Document implements Empruntable
         } else {
             $prefix = static::PREFIXE;
             self::$compteurs[$prefix] = (self::$compteurs[$prefix] ?? 0) + 1;
-            $this->$reference = sprintf('%s-%06d', $prefix, self::$compteurs[$prefix]);
+            $this->reference = sprintf('%s-%06d', $prefix, self::$compteurs[$prefix]);
         }
     }
 

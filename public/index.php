@@ -10,7 +10,6 @@ use Mediatheque\Core\View;
 use Mediatheque\Core\Database;
 use Mediatheque\Repository\PdoDocumentRepository;
 
-$catalogue = new CatalogueController(new PdoDocumentRepository(Database::connexion()));
 
 $routeur = new Router();
 
@@ -23,6 +22,7 @@ $routeur->ajouter('GET', '/catalogue', fn () => $catalogue->liste());
 $routeur->ajouter('GET', '/catalogue/{id}', fn (int $id) => $catalogue->fiche($id));
 
 try {
+    $catalogue = new CatalogueController(new PdoDocumentRepository(Database::connexion()));
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);
 } catch (Throwable $erreur) {

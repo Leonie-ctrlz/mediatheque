@@ -7,7 +7,7 @@ namespace Mediatheque\Controller;
 use Mediatheque\Core\{View, Flash, Response};
 use Mediatheque\Exception\DonneesInvalidesException;
 use Mediatheque\Repository\DocumentRepository;
-use Mediatheque\Model\Document;
+use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine};
 
 class DocumentController
 {
@@ -91,5 +91,78 @@ class DocumentController
     private function construire(array $valeurs): Document
     {
         return Document::depuisTableau($valeurs);
+    }
+
+    public function modifier(int $id): string
+    {
+        $document = $this->documents->trouver($id);
+        if ($document === null) {
+            return $this->introuvable();
+        }
+        return View::render('documents/formulaire', [
+            'titre'   => 'Modifier : ' . $document->getTitre(),
+            'action'  => '/documents/' . $id . '/modifier',
+            'valeurs' => $this->valeursDe($document),
+            'erreurs' => [],
+        ]);
+    }
+
+    public function enregistrerModification(int $id): string
+    {
+        $document = $this->documents->trouver($id);
+        if ($document === null) {
+            return $this->introuvable();
+        }
+
+        $valeurs = $this->lireFormulaire();
+        $valeurs['type'] = $this->valeursDe($document)['type'];   // le type ne change jamais
+        $erreurs = $this->valider($valeurs);
+
+        if ($erreurs === []) {
+            try {
+                $modifie = $this->construire($valeurs + [
+                    'id'        => $id,
+                    'reference' => $document->getReference(),
+                    'statut'    => $document->getStatut()->value,
+                ]);
+                $this->documents->mettreAJour($modifie);
+                Flash::succes('Document modifié.');
+                return Response::redirect('/catalogue/' . $id);
+            } catch (DonneesInvalidesException $e) {
+                $erreurs['general'] = $e->getMessage();
+            }
+        }
+
+        http_response_code(422);
+        return View::render('documents/formulaire', [
+            'titre'   => 'Modifier : ' . $document->getTitre(),
+            'action'  => '/documents/' . $id . '/modifier',
+            'valeurs' => $valeurs,
+            'erreurs' => $erreurs,
+        ]);
+    }
+
+    private function valeursDe(Document $document): array
+    {
+        return [
+            'type' => match (true) {
+                $document instanceof LivreNumerique => 'livre_numerique',
+                $document instanceof Livre          => 'livre',
+                $document instanceof Dvd            => 'dvd',
+                $document instanceof Magazine       => 'magazine',
+                default => throw new \LogicException('Type de document inconnu'),
+            },
+            'titre'         => $document->getTitre(),
+            'createur'      => $document instanceof Magazine ? '' : $document->createur(),
+            'isbn'          => $document instanceof Livre ? $document->getIsbn() : '',
+            'duree_minutes' => $document instanceof Dvd ? (string) $document->getDureeMinutes() : '',
+            'numero'        => $document instanceof Magazine ? (string) $document->getNumero() : '',
+        ];
+    }
+
+    private function introuvable(): string
+    {
+        http_response_code(404);
+        return View::render('erreur/404', ['titre' => 'Page introuvable']);
     }
 }

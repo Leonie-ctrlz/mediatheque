@@ -63,4 +63,14 @@ class DocumentsEnMemoire implements DocumentRepository
         $this->documents[] = $document;
         return $document;
     }
+    
+    public function mettreAJour(Document $document): void
+    {
+        $this->documents[$document->getId()] = $document;
+    }
+
+    public function supprimer(int $id): void
+    {
+        unset($this->documents[$id]);
+    }
 }

@@ -8,10 +8,10 @@ $typeModifiable = $action === '/documents/nouveau';
     <p class="erreur"><?= e($erreurs['general']) ?></p>
 <?php endif; ?>
 
-<form method="POST" action="/documents/nouveau">
+<form method="POST" action="<?= e($action) ?>">
     <p>
         <label for="type">Type</label>
-        <select name="type" id="type">
+        <select name="type" id="type" <?= $typeModifiable ? '' : 'disabled' ?>>
             <option value="">-- Choisir --</option>
             <?php foreach([
                 'livre'          =>'Livre',

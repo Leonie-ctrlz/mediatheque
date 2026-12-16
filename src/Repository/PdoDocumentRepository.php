@@ -76,4 +76,38 @@ class PdoDocumentRepository implements DocumentRepository {
             default => throw new \LogicException('Type de document inconnu'),
         };
     }
+    public function mettreAJour(Document $document): void {
+        $st = $this->pdo->prepare(
+            'UPDATE documents
+             SET titre = :titre, createur = :createur, isbn = :isbn,
+                 duree_minutes = :duree_minutes, numero = :numero
+             WHERE id = :id'
+        );
+        $st->execute([
+            ':id'            => $document->getId(),
+            ':titre'         => $document->getTitre(),
+            ':createur'      => $document instanceof Magazine ? null : $document->createur(),
+            ':isbn'          => $document instanceof Livre ? $document->getIsbn() : null,
+            ':duree_minutes' => $document instanceof Dvd ? $document->getDureeMinutes() : null,
+            ':numero'        => $document instanceof Magazine ? $document->getNumero() : null,
+        ]);
+    }
+
+    public function supprimer(int $id): void
+    {
+        $document = $this->trouver($id);
+        if ($document !== null && !$document->estDisponible()) {
+            throw new DonneesInvalidesException('Ce document est emprunté : il ne peut pas être supprimé.');
+        }
+
+        try {
+            $st = $this->pdo->prepare('DELETE FROM documents WHERE id = :id');
+            $st->execute([':id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new DonneesInvalidesException("Ce document a déjà été emprunté : il ne peut pas être supprimé.");
+            }
+            throw $e;
+        }
+    }
 }

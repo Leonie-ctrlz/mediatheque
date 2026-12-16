@@ -29,6 +29,8 @@ try {
     $routeur->ajouter('GET', '/catalogue/{id}', fn(int $id) => $catalogue->fiche($id));
     $routeur->ajouter('GET', '/documents/nouveau', fn() => $documentCtrl->nouveau());
     $routeur->ajouter('POST', '/documents/nouveau', fn() => $documentCtrl->creer());
+    $routeur->ajouter('GET', '/documents/{id}/modifier', fn(int $id) => $documentCtrl->modifier($id));
+    $routeur->ajouter('POST', '/documents/{id}/modifier', fn(int $id) => $documentCtrl->enregistrerModification($id));
 
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);

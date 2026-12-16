@@ -14,4 +14,8 @@ interface DocumentRepository
     public function trouver(int $id): ?Document;
 
     public function enregistrer(Document $document): Document;
+
+    public function mettreAJour(Document $document): void;
+
+    public function supprimer(int $id): void;
 }

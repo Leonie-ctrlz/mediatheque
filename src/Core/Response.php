@@ -8,7 +8,7 @@ class Response
 {
     public static function redirect(string $url): string
     {
-        header('location:' . $url, true, 303);
+        header('location: ' . $url, true, 303);
         return '';
     }
 }

@@ -65,7 +65,7 @@ class DocumentController
         $type = $valeurs['type'];
         $erreurs = [];
         if (!in_array($type, ['livre', 'livre_numerique', 'dvd', 'magazine'], true)) {
-            $erreurs['type'] = 'Choississez un type de document.';
+            $erreurs['type'] = 'Choisissez un type de document.';
         }
         if ($valeurs['titre'] === '') {
             $erreurs['titre'] = 'Le titre est obligatoire';
@@ -164,5 +164,24 @@ class DocumentController
     {
         http_response_code(404);
         return View::render('erreur/404', ['titre' => 'Page introuvable']);
+    }
+
+    public function supprimer(int $id): string
+    {
+        $document = $this->documents->trouver($id);
+        if ($document === null) {
+            return $this->introuvable();
+        }
+
+        try {
+            $this->documents->supprimer($id);
+        } catch (DonneesInvalidesException $e) {
+            Flash::erreur($e->getMessage());
+
+            return Response::redirect('/catalogue/' . $id);
+        }
+
+        Flash::succes('Document « ' . $document->getTitre() . ' » supprimé.');
+        return Response::redirect('/catalogue');
     }
 }

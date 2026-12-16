@@ -20,8 +20,13 @@
         </span>
     </dd>
 </dl>
-
 <p>
     <a href="/documents/<?= $document->getId() ?>/modifier">Modifier</a>
+</p>
+<form method="post" action="/documents/<?= $document->getId() ?>/supprimer"
+    onsubmit="return confirm('Supprimer ce document ?');">
+    <button type="submit">Supprimer</button>
+</form>
+<p>
     <a href="/catalogue">Retour au catalogue</a>
 </p>

@@ -6,7 +6,7 @@ session_start();
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use Mediatheque\Controller\CatalogueController;
+use Mediatheque\Controller\{CatalogueController, DocumentController};
 use Mediatheque\Core\Router;
 use Mediatheque\Core\View;
 use Mediatheque\Core\Database;
@@ -14,7 +14,9 @@ use Mediatheque\Repository\PdoDocumentRepository;
 
 
 try {
-    $catalogue = new CatalogueController(new PdoDocumentRepository(Database::connexion()));
+    $documents = new PdoDocumentRepository(Database::connexion());
+    $catalogue = new CatalogueController($documents);
+    $documentCtrl = new DocumentController($documents);
 
     $routeur = new Router();
 
@@ -25,6 +27,8 @@ try {
 
     $routeur->ajouter('GET', '/catalogue', fn() => $catalogue->liste());
     $routeur->ajouter('GET', '/catalogue/{id}', fn(int $id) => $catalogue->fiche($id));
+    $routeur->ajouter('GET', '/document/nouveau', fn() => $documentCtrl->nouveau());
+    $routeur->ajouter('POST', '/document/nouveau', fn() => $documentCtrl->creer());
 
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);

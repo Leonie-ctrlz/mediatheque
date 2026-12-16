@@ -1,3 +1,7 @@
+<?php
+
+use Mediatheque\Core\Flash;
+?>
 <!DOCTYPE html>
 <html lang="fr">
 

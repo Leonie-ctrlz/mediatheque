@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+session_start();
+
 require __DIR__ . '/../vendor/autoload.php';
 
 use Mediatheque\Controller\CatalogueController;
@@ -21,8 +23,8 @@ try {
         return '';
     });
 
-    $routeur->ajouter('GET', '/catalogue', fn () => $catalogue->liste());
-    $routeur->ajouter('GET', '/catalogue/{id}', fn (int $id) => $catalogue->fiche($id));
+    $routeur->ajouter('GET', '/catalogue', fn() => $catalogue->liste());
+    $routeur->ajouter('GET', '/catalogue/{id}', fn(int $id) => $catalogue->fiche($id));
 
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);

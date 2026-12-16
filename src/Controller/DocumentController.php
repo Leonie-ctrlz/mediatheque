@@ -71,7 +71,7 @@ class DocumentController
             $erreurs['titre'] = 'Le titre est obligatoire';
         }
         if ($type === 'dvd' && $valeurs['createur'] === '') {
-            $erreurs['createur'] = 'Le créateur est obligatoire pour un DVD.';
+            $erreurs['createur'] = 'Le réalisateur est obligatoire pour un DVD.';
         }
         if (in_array($type, ['livre', 'livre_numerique'], true)  && $valeurs['createur'] ===  '') {
             $erreurs['createur'] = "L'auteur est obligatoire pour un livre.";

@@ -58,4 +58,9 @@ class DocumentsEnMemoire implements DocumentRepository
     {
         return $this->documents[$id] ?? null;
     }
+    public function enregistrer(Document $document): Document
+    {
+        $this->documents[] = $document;
+        return $document;
+    }
 }

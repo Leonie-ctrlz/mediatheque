@@ -3,8 +3,10 @@
 declare(strict_types= 1);
 
 namespace Mediatheque\Repository;
-use Mediatheque\Model\Document;
+use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine};
 use PDO;
+use Mediatheque\Exception\DonneesInvalidesException;
+use PDOException;
 
 class PdoDocumentRepository implements DocumentRepository {
 
@@ -26,5 +28,52 @@ class PdoDocumentRepository implements DocumentRepository {
             $documents[(int) $ligne['id']] = Document::depuisTableau($ligne);
         }
         return $documents;
+    }
+
+    public function enregistrer(Document $document): Document
+    {
+        try {
+            $st = $this->pdo->prepare(
+                'INSERT INTO documents (reference, type, titre, createur, isbn, duree_minutes, numero)
+                 VALUES (:reference, :type, :titre, :createur, :isbn, :duree_minutes, :numero)'
+            );
+            $st->execute([
+                ':reference'     => $this->nouvelleReference($document),
+                ':type'          => $this->typeEnBase($document),
+                ':titre'         => $document->getTitre(),
+                ':createur'      => $document instanceof Magazine ? null : $document->createur(),
+                ':isbn'          => $document instanceof Livre ? $document->getIsbn() : null,
+                ':duree_minutes' => $document instanceof Dvd ? $document->getDureeMinutes() : null,
+                ':numero'        => $document instanceof Magazine ? $document->getNumero() : null,
+            ]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new DonneesInvalidesException('Cette référence est déjà utilisée.');
+            }
+            throw $e;
+        }
+
+        return $this->trouver((int) $this->pdo->lastInsertId());
+    }
+
+    private function nouvelleReference(Document $document): string {
+        $prefixe = substr($document->getReference(), 0, 3);        
+
+        $st = $this->pdo->prepare('SELECT MAX(reference) FROM documents WHERE reference LIKE :motif');
+        $st->execute([':motif' => $prefixe . '-%']);
+        $derniere = (string) $st->fetchColumn();                   
+
+        $numero = (int) substr($derniere, 4);                      
+        return sprintf('%s-%06d', $prefixe, $numero + 1);  
+    } 
+    
+    private function typeEnBase(Document $document): string {
+        return match (true) {
+            $document instanceof LivreNumerique => 'livre_numerique',
+            $document instanceof Livre          => 'livre',
+            $document instanceof Dvd            => 'dvd',
+            $document instanceof Magazine       => 'magazine',
+            default => throw new \LogicException('Type de document inconnu'),
+        };
     }
 }

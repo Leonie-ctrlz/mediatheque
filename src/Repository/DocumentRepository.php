@@ -12,4 +12,6 @@ interface DocumentRepository
     public function tous(): array;
 
     public function trouver(int $id): ?Document;
+
+    public function enregistrer(Document $document): Document;
 }

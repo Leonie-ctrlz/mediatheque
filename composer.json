@@ -17,5 +17,13 @@
             "Mediatheque\\": "src/"
         },
         "files": ["src/helpers.php"]
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mediatheque\\Tests\\": "tests/"
+        }
     }
 }

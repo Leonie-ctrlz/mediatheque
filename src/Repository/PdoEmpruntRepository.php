@@ -4,12 +4,13 @@ declare(strict_types= 1);
 
 namespace Mediatheque\Repository;
 
-use Mediatheque\Model\{Emprunt, Membre};
+use Mediatheque\Model\{document, Emprunt, Membre};
 use Mediatheque\Exception\{ MembreInconnuException, DocumentIndisponibleException};
 use LogicException;
 use PDO;
 use PDOException;
 use DateTimeImmutable;
+use Override;
 
 class PdoEmpruntRepository implements EmpruntRepository
 {
@@ -93,6 +94,26 @@ class PdoEmpruntRepository implements EmpruntRepository
         return $emprunts;
     }
 
+    public function trouver(int $id): ? Emprunt 
+    {
+        $st =$this->pdo->prepare('SELECT * FROM emprunts WHERE id = :id');
+        $st->execute([':id' => $id]);
+        $ligne = $st->fetch();
+
+        return $ligne ? $this->construireEmprunt($ligne) : null;
+    }
+
+    #[Override]
+    public function enCoursPourDocument(document $document): ?Emprunt
+    {
+        $st = $this->pdo->prepare(
+            'SELECT * FROM emprunts WHERE document_id = :id AND rendu_le IS NULL LIMIT 1'
+        );
+        $st->execute([':id' => $document->getId()]);
+        $ligne = $st->fetch();
+
+        return $ligne ? $this->construireEmprunt($ligne) : null;
+    }
     private function construireEmprunt(array $ligne, ?Membre $membre = null): Emprunt {
         $document = $this->documents->trouver((int) $ligne['document_id']);
         $membre = $membre ?? $this->membres->trouver((int) $ligne['membre_id']);

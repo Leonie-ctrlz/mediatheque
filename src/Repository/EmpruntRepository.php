@@ -5,9 +5,7 @@ declare(strict_types= 1);
 namespace Mediatheque\Repository;
 
 use DateTimeImmutable;
-use Mediatheque\Model\{Emprunt, Membre};
-use Mediatheque\Exception\MediathequeException;
-use Mediatheque\Exception\DonneesInvalidesException;
+use Mediatheque\Model\{Emprunt, Membre, Document};
 
 interface EmpruntRepository
 {
@@ -19,5 +17,7 @@ interface EmpruntRepository
 
     public function enRetard(DateTimeImmutable $aujourdhui): array;
 
-    
+    public function trouver(int $id): ?Emprunt;
+
+    public function enCoursPourDocument(Document $document): ?Emprunt;
 }

@@ -6,7 +6,7 @@ session_start();
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use Mediatheque\Controller\{CatalogueController, DocumentController, EmpruntController};
+use Mediatheque\Controller\{CatalogueController, DocumentController, EmpruntController, MembreController};
 use Mediatheque\Core\Router;
 use Mediatheque\Core\View;
 use Mediatheque\Core\Database;
@@ -20,6 +20,7 @@ try {
     $documentCtrl = new DocumentController($documents);
     $membres      = new PdoMembreRepository($pdo);
     $emprunts     = new PdoEmpruntRepository($pdo, $documents, $membres);
+    $membreCtrl  = new MembreController($membres, $emprunts);
     $empruntCtrl  = new EmpruntController($emprunts);
 
     $routeur = new Router();
@@ -37,6 +38,10 @@ try {
     $routeur->ajouter('POST', '/documents/{id}/modifier', fn(int $id) => $documentCtrl->enregistrerModification($id));
     $routeur->ajouter('POST', '/documents/{id}/supprimer', fn(int $id) => $documentCtrl->supprimer($id));
     $routeur->ajouter('GET', '/emprunts/retards', fn() => $empruntCtrl->retards());
+    $routeur->ajouter('GET', '/membres', fn() => $membreCtrl->liste());
+    $routeur->ajouter('GET', '/membres/nouveau', fn() => $membreCtrl->nouveau());
+    $routeur->ajouter('POST', '/membres/nouveau', fn() => $membreCtrl->inscrire());
+    $routeur->ajouter('GET', '/membres/{id}', fn(int $id) => $membreCtrl->fiche($id));
 
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);

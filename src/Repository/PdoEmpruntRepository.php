@@ -74,6 +74,25 @@ class PdoEmpruntRepository implements EmpruntRepository
         return $emprunts;
     }
 
+    public function enRetard(DateTimeImmutable $aujourdhui):array {
+        $st =$this->pdo->prepare('
+        SELECT e.*, m.nom, m.email, d.titre
+        FROM emprunts e
+        JOIN membres m ON m.id = e.membre_id
+        JOIN documents d ON d.id = e.document_id
+        WHERE e.rendu_le IS NULL
+        AND e.retour_prevu_le < :aujourdhui
+        ORDER BY e.retour_prevu_le ASC'
+        );
+        $st->execute([':aujourdhui' => $aujourdhui->format('Y-m-d')]);
+
+        $emprunts = [];
+        foreach ($st->fetchAll() as $ligne) {
+            $emprunts[] = $this->construireEmprunt($ligne);
+        }
+        return $emprunts;
+    }
+
     private function construireEmprunt(array $ligne, ?Membre $membre = null): Emprunt {
         $document = $this->documents->trouver((int) $ligne['document_id']);
         $membre = $membre ?? $this->membres->trouver((int) $ligne['membre_id']);

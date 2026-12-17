@@ -6,17 +6,21 @@ session_start();
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use Mediatheque\Controller\{CatalogueController, DocumentController};
+use Mediatheque\Controller\{CatalogueController, DocumentController, EmpruntController};
 use Mediatheque\Core\Router;
 use Mediatheque\Core\View;
 use Mediatheque\Core\Database;
-use Mediatheque\Repository\PdoDocumentRepository;
+use Mediatheque\Repository\{PdoDocumentRepository, PdoEmpruntRepository, PdoMembreRepository};
 
 
 try {
-    $documents = new PdoDocumentRepository(Database::connexion());
-    $catalogue = new CatalogueController($documents);
+    $pdo          = Database::connexion();
+    $documents    = new PdoDocumentRepository($pdo);
+    $catalogue    = new CatalogueController($documents);
     $documentCtrl = new DocumentController($documents);
+    $membres      = new PdoMembreRepository($pdo);
+    $emprunts     = new PdoEmpruntRepository($pdo, $documents, $membres);
+    $empruntCtrl  = new EmpruntController($emprunts);
 
     $routeur = new Router();
 
@@ -32,6 +36,7 @@ try {
     $routeur->ajouter('GET', '/documents/{id}/modifier', fn(int $id) => $documentCtrl->modifier($id));
     $routeur->ajouter('POST', '/documents/{id}/modifier', fn(int $id) => $documentCtrl->enregistrerModification($id));
     $routeur->ajouter('POST', '/documents/{id}/supprimer', fn(int $id) => $documentCtrl->supprimer($id));
+    $routeur->ajouter('GET', '/emprunts/retards', fn() => $empruntCtrl->retards());
 
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);

@@ -12,7 +12,12 @@ use Mediatheque\Core\Flash;
 </head>
 
 <body>
-    <header> Médiathèque ・ <a href="/catalogue">Catalogue</a> ・ <a href="/documents/nouveau">Créer un document</a> </header>
+    <header>
+        Médiathèque ・ <a href="/catalogue">
+        Catalogue</a> ・ <a href="/documents/nouveau">
+        Créer un document</a> ・ <a href="/emprunts/retards">
+        Retards</a>
+    </header>
     <main>
         <?php if ($flash = Flash::lire()): ?>
             <p class="flash <?= $flash['type'] ?>">

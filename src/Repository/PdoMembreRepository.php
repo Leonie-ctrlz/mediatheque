@@ -52,8 +52,15 @@ class PdoMembreRepository implements MembreRepository
 
     private function nouveauNumeroCarte(): string
     {
-        $dernier = (int) $this->pdo->query('SELECT MAX(id) FROM membres')->fetchColumn();
-        return sprintf('MQV-%s-%05d', date('Y'), $dernier + 1);
+        $annee = (int) date ('Y');
+        
+        $st =$this->pdo->prepare(
+            'SELECT MAX(numero_carte) FROM membres WHERE numero_carte LIKE :motif'
+        );
+        $st->execute([':motif' =>'MQV-' . $annee . '-%']);
+        $dernier = (int) substr((string) $st->fetchColumn(), -5);
+
+        return sprintf('MQC-%d-%05d', $annee, $dernier + 1);
     }
 }
 

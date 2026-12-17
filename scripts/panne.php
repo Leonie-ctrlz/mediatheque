@@ -1,19 +1,23 @@
 <?php
+
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';   // même ligne que dans tes autres scripts
 
 use Mediatheque\Core\Database;
 use Mediatheque\Model\Membre;
-use Mediatheque\Repository\PdoDocumentRepository;
+use Mediatheque\Repository\{PdoDocumentRepository, PdoEmpruntRepository, PdoMembreRepository};
 use Mediatheque\Service\Bibliotheque;
 
 $pdo = Database::connexion();
 $documents = new PdoDocumentRepository($pdo);
-$biblio = new Bibliotheque($pdo);
+$biblio = new Bibliotheque(
+    new PdoEmpruntRepository($pdo, $documents, new PdoMembreRepository($pdo))
+);
 
 // Petite fonction pour lire le statut directement en base
-function statut(PDO $pdo, int $id): string {
+function statut(PDO $pdo, int $id): string
+{
     $st = $pdo->prepare('SELECT statut FROM documents WHERE id = :id');
     $st->execute([':id' => $id]);
     return (string) $st->fetchColumn();

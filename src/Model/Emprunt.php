@@ -24,7 +24,7 @@ class Emprunt
 
     public function attribuerId(int $id): void
     {
-        if($this->getId() !== null) {
+        if ($this->getId() !== null) {
             throw new LogicException('Cet emprunt a déjà un id.');
         }
 
@@ -35,16 +35,17 @@ class Emprunt
         private Document $document,
         private Membre $membre,
         private DateTimeImmutable $dateEmprunt
-    )
-    {
+    ) {
         $this->dateRetourPrevue = $dateEmprunt->modify('+' . $document->dureePret() . ' days');
     }
 
-    public function getDocument() {
+    public function getDocument(): Document
+    {
         return $this->document;
     }
 
-    public function getMembre() {
+    public function getMembre(): Membre
+    {
         return $this->membre;
     }
 
@@ -53,26 +54,36 @@ class Emprunt
         return $this->dateEmprunt;
     }
 
-    public function getDateRetourPrevue() {
+    public function getDateRetourPrevue(): DateTimeImmutable
+    {
         return $this->dateRetourPrevue;
     }
 
-    public function estEnCours(): bool {
+    public function getDateRetour(): ?DateTimeImmutable
+    {
+        return $this->dateRetour;
+    }
+
+    public function estEnCours(): bool
+    {
         return $this->dateRetour === null;
     }
 
-    public function cloturer(DateTimeImmutable $le): void {
+    public function cloturer(DateTimeImmutable $le): void
+    {
         if ($this->dateRetour !== null) {
             throw new EmpruntDejaRenduException($this->dateRetour);
         }
         $this->dateRetour = $le;
     }
 
-    public function estEnRetard(DateTimeImmutable $au): bool {
+    public function estEnRetard(DateTimeImmutable $au): bool
+    {
         return $au->setTime(0, 0) > $this->dateRetourPrevue->setTime(0, 0);
     }
 
-    public function joursDeRetard(DateTimeImmutable $au): int {
+    public function joursDeRetard(DateTimeImmutable $au): int
+    {
         if (!$this->estEnRetard($au)) {
             return 0;
         }

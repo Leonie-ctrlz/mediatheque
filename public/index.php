@@ -20,7 +20,7 @@ try {
     $membres      = new PdoMembreRepository($pdo);
     $emprunts     = new PdoEmpruntRepository($pdo, $documents, $membres);
     $membreCtrl   = new MembreController($membres, $emprunts);
-    $bibliotheque = new Bibliotheque($pdo);
+    $bibliotheque = new Bibliotheque($emprunts);
     $empruntCtrl  = new EmpruntController($emprunts, $documents, $membres, $bibliotheque);
 
     $routeur = new Router();
@@ -46,7 +46,7 @@ try {
     $routeur->ajouter('POST', '/emprunts/{id}/retour', fn(int $id) => $empruntCtrl->rendre($id));
     $routeur->ajouter('POST', '/documents/{id}/retour', fn(int $id) => $empruntCtrl->rendreDocument($id));
 
-    
+
     $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
     echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $chemin);
 } catch (Throwable $erreur) {

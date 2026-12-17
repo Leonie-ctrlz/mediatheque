@@ -6,9 +6,9 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Mediatheque\Core\Database;
-use Mediatheque\Exception\{MembreInconnuException, DocumentIndisponibleException};
+use Mediatheque\Exception\{MediathequeException, MembreInconnuException, DocumentIndisponibleException};
 use Mediatheque\Repository\{PdoDocumentRepository, PdoMembreRepository, PdoEmpruntRepository};
-use Mediatheque\Model\{Document, Emprunt, Membre};
+use Mediatheque\Model\{Document, Emprunt, LivreNumerique, Membre};
 
 $pdo       = Database::connexion();
 $documents = new PdoDocumentRepository($pdo);
@@ -25,13 +25,14 @@ try {
     // --- Cas 1 : un emprunt valide est enregistré et reçoit un id ---
     $awa = $membres->trouver(1);
 
-    $document = null;
-    foreach ($documents->tous() as $candidat) {
-        if ($candidat->estDisponible()) {
-            $document = $candidat;
-            break;
-        }
-    }
+    // Deux documents disponibles : enregistrer() passe le statut à « emprunte »,
+    // le cas 2 a donc besoin d'un autre document que celui du cas 1.
+    $disponibles = array_values(array_filter(
+        $documents->tous(),
+        fn (Document $d) => $d->estDisponible() && !$d instanceof LivreNumerique
+    ));
+    $document  = $disponibles[0];
+    $document2 = $disponibles[1];
 
     $emprunt = $emprunts->enregistrer(new Emprunt($document, $awa, $le));
     echo 'Cas 1 : emprunt enregistré avec l\'id ' . $emprunt->getId()
@@ -54,13 +55,15 @@ try {
         'numero_carte' => 'MQV-0000-00000',
     ]);
     try {
-        $emprunts->enregistrer(new Emprunt($document, $fantome, $le));
+        $emprunts->enregistrer(new Emprunt($document2, $fantome, $le));
         echo 'Cas 2 : PROBLÈME, le membre inconnu a été accepté !' . PHP_EOL;
     } catch (MembreInconnuException $e) {
         echo 'Cas 2 : refusé : ' . $e->getMessage() . PHP_EOL;
     }
 
     // --- Cas 3 : un document qui n'existe pas en base ---
+    // L'UPDATE conditionnel ne trouve aucune ligne : « Déjà emprunté. »
+    // (même classe d'exception que pour un document réellement emprunté)
     $documentFantome = Document::depuisTableau([
         'id'        => 999999,
         'type'      => 'livre',
@@ -106,6 +109,28 @@ try {
     $idsAwa = array_map(fn (Emprunt $e) => $e->getId(), $empruntsAwa);
     if (!in_array($emprunt->getId(), $idsAwa, true)) {
         echo '        PROBLÈME : l\'emprunt du cas 1 est absent !' . PHP_EOL;
+    }
+
+    // --- Cas 7 : enregistrer() d'un emprunt clôturé enregistre le retour ---
+    $emprunt->cloturer(new DateTimeImmutable('2026-03-10'));
+    $emprunts->enregistrer($emprunt);
+
+    $st = $pdo->prepare(
+        'SELECT e.rendu_le, d.statut FROM emprunts e
+         JOIN documents d ON d.id = e.document_id WHERE e.id = :id'
+    );
+    $st->execute([':id' => $emprunt->getId()]);
+    $ligne = $st->fetch();
+    echo $ligne['rendu_le'] === '2026-03-10' && $ligne['statut'] === 'disponible'
+        ? 'Cas 7 : retour enregistré (rendu_le = ' . $ligne['rendu_le'] . ', document disponible)' . PHP_EOL
+        : 'Cas 7 : PROBLÈME, retour mal enregistré !' . PHP_EOL;
+
+    // --- Cas 8 : enregistrer deux fois le même retour ---
+    try {
+        $emprunts->enregistrer($emprunt);
+        echo 'Cas 8 : PROBLÈME, le double retour a été accepté !' . PHP_EOL;
+    } catch (MediathequeException $e) {
+        echo 'Cas 8 : refusé : ' . $e->getMessage() . PHP_EOL;
     }
 } finally {
     $pdo->rollBack();

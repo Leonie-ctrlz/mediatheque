@@ -8,6 +8,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre, Emprunt};
 use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException, DocumentIndisponibleException};
 use Mediatheque\Service\Bibliotheque;
+use Mediatheque\Repository\EmpruntsEnMemoire;
 // Test de la classe Livre
 $dune = new Livre('Dune', 'Frank Herbert', '9782266320481');
 echo $dune . PHP_EOL;
@@ -29,8 +30,8 @@ $nana = new Livre('Nana', 'Emile Zola', '9782070360024');
 $miserables = new Livre('Les Misérables', 'Victor Hugo', '9782070360024');
 
 foreach ([$germinal, $nana, $miserables] as $livre) {
-   $awa->ajouterEmprunt($livre);
-   echo $awa->getNom() . ' a emprunté ' . $livre->getTitre() . PHP_EOL;
+    $awa->ajouterEmprunt($livre);
+    echo $awa->getNom() . ' a emprunté ' . $livre->getTitre() . PHP_EOL;
 }
 
 //4eme emprunt refusé
@@ -95,7 +96,7 @@ try {
 } catch (MediathequeException $e) {
     echo 'Refusé : ' . $e->getMessage() . PHP_EOL;
 }
- 
+
 //Récupération du préfix
 
 echo $ebook . "préfix : " . $ebook::PREFIXE . PHP_EOL;
@@ -113,11 +114,12 @@ $le29 = new DateTimeImmutable('29-03-2026');
 echo $emprunt->joursDeRetard($le29) . ' jours de retard' . PHP_EOL;
 
 //1 en retard
-function afficherRefus(MediathequeException $e): void {
+function afficherRefus(MediathequeException $e): void
+{
     echo (new ReflectionClass($e))->getShortName() . ': ' . $e->getMessage() . PHP_EOL;
 }
 
-$bibliotheque = new Bibliotheque();
+$bibliotheque = new Bibliotheque(new EmpruntsEnMemoire());
 
 $awa = new Membre('Awa', 'Awa@gmail.com');
 $livreTest2 = new Livre("La Cité de L'Oubli", 'Sharon Cameron', '7648123457625');

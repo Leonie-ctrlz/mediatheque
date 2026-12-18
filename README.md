@@ -135,3 +135,96 @@ mediatheque/
 │   └── erreur/           # 404.php, 500.php
 └── vendor/               # Dépendances Composer (non versionné)
 ```
+## Diagramme de classes
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Empruntable {
+        <<interface>>
+        +emprunter() void
+        +rendre() void
+        +estDisponible() bool
+        +dureePret() int
+    }
+    class Document {
+        <<abstract>>
+        -titre string
+        -reference string
+        -statut Statut
+        +depuisTableau(array) Document$
+        +type()* string
+        +createur()* string
+    }
+    class Statut {
+        <<enum>>
+        Disponible
+        Emprunte
+    }
+    class Livre {
+        DUREE_PRET = 21
+        -auteur string
+        -isbn string
+    }
+    class Dvd {
+        DUREE_PRET = 7
+        -realisateur string
+        -dureeMinutes int
+    }
+    class Magazine {
+        DUREE_PRET = 3
+        -numero int
+    }
+    class LivreNumerique {
+        +estDisponible() bool
+    }
+    class Membre {
+        MAX_EMPRUNTS = 3
+        -nom string
+        -email string
+        -numero_carte string
+    }
+    class Emprunt {
+        -dateEmprunt DateTimeImmutable
+        -dateRetourPrevue DateTimeImmutable
+        -dateRetour DateTimeImmutable
+        +cloturer(DateTimeImmutable) void
+        +estEnRetard(DateTimeImmutable) bool
+        +joursDeRetard(DateTimeImmutable) int
+    }
+    class Bibliotheque {
+        +emprunter(Membre, Document, DateTimeImmutable) Emprunt
+        +rendre(Emprunt, DateTimeImmutable) void
+        +empruntsEnRetard(DateTimeImmutable) array
+    }
+
+    class DocumentRepository { <<interface>> }
+    class MembreRepository { <<interface>> }
+    class EmpruntRepository { <<interface>> }
+
+    Empruntable <|.. Document
+    Document <|-- Livre
+    Document <|-- Dvd
+    Document <|-- Magazine
+    Livre <|-- LivreNumerique
+    Document --> Statut
+    Emprunt --> Document
+    Emprunt --> Membre
+    Bibliotheque --> EmpruntRepository
+
+    DocumentRepository <|.. PdoDocumentRepository
+    DocumentRepository <|.. DocumentsEnMemoire
+    MembreRepository <|.. PdoMembreRepository
+    EmpruntRepository <|.. PdoEmpruntRepository
+    EmpruntRepository <|.. EmpruntsEnMemoire
+    PdoEmpruntRepository --> DocumentRepository
+    PdoEmpruntRepository --> MembreRepository
+
+    CatalogueController --> DocumentRepository
+    DocumentController --> DocumentRepository
+    MembreController --> MembreRepository
+    MembreController --> EmpruntRepository
+    EmpruntController --> Bibliotheque
+    EmpruntController --> EmpruntRepository
+```

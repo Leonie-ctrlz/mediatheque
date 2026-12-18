@@ -52,7 +52,10 @@ CREATE TABLE `emprunts` (
   `membre_id` int(11) NOT NULL,
   `emprunte_le` date NOT NULL,
   `retour_prevu_le` date NOT NULL,
-  `rendu_le` date NULL
+  `rendu_le` date NULL,
+  `numerique` tinyint(1) NOT NULL DEFAULT 0,
+  `document_en_cours` int(11) GENERATED ALWAYS AS 
+  (CASE WHEN `rendu_le` IS NULL AND `numerique` = 0 THEN `document_id` END) STORED
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -86,7 +89,8 @@ ALTER TABLE `documents`
 ALTER TABLE `emprunts`
   ADD PRIMARY KEY (`id`),
   ADD KEY `document_id` (`document_id`),
-  ADD KEY `membre_id` (`membre_id`);
+  ADD KEY `membre_id` (`membre_id`),
+  ADD UNIQUE KEY `uniq_document_en_cours` (`document_en_cours`);
 
 --
 -- Index pour la table `membres`

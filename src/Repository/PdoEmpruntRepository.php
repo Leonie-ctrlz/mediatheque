@@ -143,14 +143,15 @@ class PdoEmpruntRepository implements EmpruntRepository
         }
 
         $st = $this->pdo->prepare(
-            "INSERT INTO emprunts (document_id, membre_id, emprunte_le, retour_prevu_le)
-             VALUES (:document_id, :membre_id, :emprunte_le, :retour_prevu_le)"
+            "INSERT INTO emprunts (document_id, membre_id, emprunte_le, retour_prevu_le, numerique)
+             VALUES (:document_id, :membre_id, :emprunte_le, :retour_prevu_le, :numerique)"
         );
         $st->execute([
             ':document_id'     => $document->getId(),
             ':membre_id'       => $emprunt->getMembre()->getId(),
             ':emprunte_le'     => $emprunt->getDateEmprunt()->format('Y-m-d'),
             ':retour_prevu_le' => $emprunt->getDateRetourPrevue()->format('Y-m-d'),
+            ':numerique'       => (int) ($document instanceof LivreNumerique)
         ]);
 
         $emprunt->attribuerId((int) $this->pdo->lastInsertId());
@@ -184,6 +185,10 @@ class PdoEmpruntRepository implements EmpruntRepository
 
     private function traduireErreur(Throwable $e): Throwable
     {
+        if ($e instanceof PDOException && ($e->errorInfo[1] ?? null) === 1062) {
+            return new DocumentIndisponibleException();
+        }
+
         if ($e instanceof PDOException && $e->getCode() === '23000' && ($e->errorInfo[1] ?? null) === 1452) {
             if (str_contains($e->getMessage(), 'fk_emprunts_membre')) {
                 return new MembreInconnuException();

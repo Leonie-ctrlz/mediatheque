@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre, Emprunt};
-use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException, DocumentIndisponibleException};
+use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException};
 use Mediatheque\Service\Bibliotheque;
 use Mediatheque\Repository\EmpruntsEnMemoire;
 // Test de la classe Livre

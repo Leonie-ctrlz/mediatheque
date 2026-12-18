@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Mediatheque\Repository;
 
 use Mediatheque\Model\Membre;
-use PDO;
 
 interface MembreRepository
 {

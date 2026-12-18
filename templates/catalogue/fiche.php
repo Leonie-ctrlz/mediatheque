@@ -30,12 +30,12 @@
 
 <?php if ($document->estDisponible()): ?>
     <h2>Emprunter</h2>
-<form method="post" action="/emprunts/nouveau"
-    <input type="hidden" name="document_id" value="<?= $document->getId() ?>">
-    <label for="numero_carte">Numéro de carte</label>
-    <input type="text" name="numero_carte" id="numero_carte" placeholder="MQV-2026-00001">
-    <button type="submit">Emprunter</button>
-</form>
+    <form method="post" action="/emprunts/nouveau">
+        <input type="hidden" name="document_id" value="<?= $document->getId() ?>">
+        <label for="numero_carte">Numéro de carte</label>
+        <input type="text" name="numero_carte" id="numero_carte" placeholder="MQV-2026-00001">
+        <button type="submit">Emprunter</button>
+    </form>
 <?php else: ?>
     <h2>Retour</h2>
     <form method="post" action="/documents/<?= $document->getId() ?>/retour">

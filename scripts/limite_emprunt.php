@@ -5,8 +5,7 @@ declare(strict_types=1);
 // Chargement automatique des classes
 require __DIR__ . '/../vendor/autoload.php';
 
-use Mediatheque\Model\{Document, Livre, LivreNumerique, Dvd, Magazine, Membre, Emprunt};
-use Mediatheque\Exception\{MediathequeException, DonneesInvalidesException, DocumentIndisponibleException};
+use Mediatheque\Exception\MediathequeException;
 use Mediatheque\Service\Bibliotheque;
 use Mediatheque\Core\Database;
 use Mediatheque\Repository\{PdoDocumentRepository, PdoMembreRepository, PdoEmpruntRepository};

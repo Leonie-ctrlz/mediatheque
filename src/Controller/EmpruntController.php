@@ -1,32 +1,33 @@
 <?php
- declare(strict_types= 1);
 
- namespace Mediatheque\Controller;
+declare(strict_types=1);
 
- use DateTimeImmutable;
- use Mediatheque\Core\{View, Flash, Response};
- use Mediatheque\Model\Emprunt;
- use Mediatheque\Exception\MediathequeException;
- use Mediatheque\Repository\{EmpruntRepository, DocumentRepository, MembreRepository};
- use Mediatheque\Service\Bibliotheque;
+namespace Mediatheque\Controller;
 
- class EmpruntController
- {
+use DateTimeImmutable;
+use Mediatheque\Core\{View, Flash, Response};
+use Mediatheque\Model\Emprunt;
+use Mediatheque\Exception\MediathequeException;
+use Mediatheque\Repository\{EmpruntRepository, DocumentRepository, MembreRepository};
+use Mediatheque\Service\Bibliotheque;
+
+class EmpruntController
+{
     public function __construct(
         private EmpruntRepository $emprunts,
         private DocumentRepository $documents,
         private MembreRepository $membres,
         private Bibliotheque $bibliotheque,
-    ){}
+    ) {}
 
     public function retards(): string
     {
         $aujourdhui = new DateTimeImmutable('today');
 
-        return View::render('emprunts/retards',[
+        return View::render('emprunts/retards', [
             'titre' => 'Emprunts en retard',
-            'retards'=> $this->emprunts->enRetard($aujourdhui),
-            'aujourdhui'=> $aujourdhui,
+            'retards' => $this->emprunts->enRetard($aujourdhui),
+            'aujourdhui' => $aujourdhui,
         ]);
     }
 
@@ -42,14 +43,14 @@
         $membre = $this->membres->trouverParCarte(trim($_POST['numero_carte'] ?? ''));
         if ($membre === null) {
             Flash::erreur('Adhérent introuvable');
-            return Response::redirect('/catalogue' . $document->getId());
+            return Response::redirect('/catalogue/' . $document->getId());
         }
 
         //.2 Transmettre et traduire
         try {
             $emprunt = $this->bibliotheque->emprunter($membre, $document, new DateTimeImmutable('today'));
-            Flash::succes('Emprunt enregistré. À rendre le'
-            . $emprunt->getDateRetourPrevue()->format('d/m/Y') . '.');
+            Flash::succes('Emprunt enregistré. À rendre le '
+                . $emprunt->getDateRetourPrevue()->format('d/m/Y') . '.');
         } catch (MediathequeException $e) {
             Flash::erreur($e->getMessage());
         }

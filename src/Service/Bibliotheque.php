@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use Mediatheque\Model\{Document, Membre, Emprunt};
 use Mediatheque\Exception\{DocumentIndisponibleException, LimiteEmpruntsException};
 use Mediatheque\Repository\EmpruntRepository;
-use PDO;
 
 class Bibliotheque
 {
@@ -26,7 +25,6 @@ class Bibliotheque
         $emprunt = $this->emprunts->enregistrer(new Emprunt($document, $membre, $le));
 
         $document->emprunter();
-        $membre->ajouterEmprunt($document);
 
         return $emprunt;
     }
@@ -38,7 +36,6 @@ class Bibliotheque
         $this->emprunts->enregistrer($emprunt);
 
         $emprunt->getDocument()->rendre();
-        $emprunt->getMembre()->retirerEmprunt($emprunt->getDocument());
     }
 
     public function empruntsEnRetard(DateTimeImmutable $au): array
